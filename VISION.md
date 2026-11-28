@@ -141,3 +141,23 @@ phase 2 will refine, or at least not duplicate them.
   but `src/App.jsx` registers only `/login`, `/register`, `/forgot-password` and
   `/reset-password`. `src/pages/Mfa.jsx` exists but is never mounted, and `authMfaFlow.js`
   redirects to `/mfa`. Ask the owner before adding the route: it's an auth change.
+
+## 13. Phase 1 status (2026-11-28)
+
+Built in this repo, `npm run build` and `npm run lint` pass. Not yet in Base44.
+
+- `/mfa` route registered (public, next to the other auth routes). The page itself is unchanged.
+- **Sharing.** `Reading` gains `share_id` (22-character random id) and `is_public`. New
+  readings are created public. Readings saved before this change stay private until the owner
+  clicks *Create public link*, so nothing already stored is published without the owner acting.
+  `/r/:shareId` is public and read-only; it loads through the new backend function
+  `getSharedReading`, which returns a reading only when `is_public === true` and only the
+  fields a reader needs (no record id, no owner). Share pages add `robots: noindex, nofollow`,
+  and put the verdict, confidence and disclaimer above the map.
+- **Owner controls** on `/reading/:id`: copy link, Unpublish, Publish again.
+- **Reports.** Markdown download and PDF via the browser's print dialog, from one shared report
+  model; the print stylesheet switches to ink on white. Both carry the disclaimer.
+- **Home.** Console beside a still preview of the most recent reading's map; archive below.
+- **Metadata.** `index.html` has a real title, description, theme colour and OG/Twitter tags.
+- **Fix.** On phones the reading page scrolled sideways (the map's 660px minimum widened its
+  grid column). It now stays at 390px, with the map scrolling inside its own box.

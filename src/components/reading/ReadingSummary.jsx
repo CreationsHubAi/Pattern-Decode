@@ -10,7 +10,7 @@ const CONFIDENCE_COPY = {
   speculative: "Faint signal",
 };
 
-export default function ReadingSummary({ reading, nodes, edges, onSelect }) {
+export default function ReadingSummary({ reading, nodes, edges, onSelect, showVerdict = true }) {
   const counts = useMemo(() => {
     const tally = {};
     (nodes || []).forEach((node) => {
@@ -46,7 +46,7 @@ export default function ReadingSummary({ reading, nodes, edges, onSelect }) {
 
   return (
     <div className="space-y-6">
-      <VerdictCard verdict={reading.verdict} />
+      {showVerdict ? <VerdictCard verdict={reading.verdict} /> : null}
 
       <div className="rounded-md border border-border/60 bg-card/40 p-5">
         <div className="flex items-center justify-between">

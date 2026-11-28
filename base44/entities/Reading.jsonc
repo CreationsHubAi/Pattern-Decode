@@ -177,6 +177,14 @@
     },
     "node_count": {
       "type": "number"
+    },
+    "share_id": {
+      "type": "string",
+      "description": "Random, non-guessable id used in the public share link /r/<share_id>"
+    },
+    "is_public": {
+      "type": "boolean",
+      "description": "Whether the share link is live. New readings are public by default; the owner can unpublish."
     }
   },
   "required": [
