@@ -50,12 +50,15 @@ esoteric and political motifs are in scope and readings are public (§5).
 
 - **Shareable public link: public by default.** Every reading gets a read-only public URL
   (new unauthenticated route, e.g. `/r/:shareId`) that opens without logging in.
-  - ⚠️ Open decision: public-by-default combined with esoteric/political topics and named
-    people carries risk. Recommended safeguards, none of which change the default:
+  - **Safeguards (confirmed by owner, 2026-11-28)**, none of which change the default:
     - an owner **Unpublish / make private** control on every reading;
     - `noindex` on share pages, so readings don't appear in search engines unless chosen;
     - a non-guessable `shareId`, not the record `id`;
     - verdict, confidence and disclaimer shown above the fold on the share page.
+  - Why these matter: the `decodePattern` prompt names child-abuse iconography catalogued
+    by law enforcement (e.g. the FBI "boylover" symbols) as example documented symbols, so
+    public readings can put a named brand next to that iconography. The verdict and
+    disclaimer must always travel with the link.
   - The share page needs no auth wrapper. The existing auth routes stay untouched.
 - **Full report (PDF / Markdown).** The whole reading as a document: verdict, thesis, summary,
   per-node evidence sheets, lineage with citations, resemblance comparisons (shared and
@@ -121,10 +124,20 @@ horizontal scroll.
 Note: the phase 1 share page renders a reading, so it should be built from the components that
 phase 2 will refine, or at least not duplicate them.
 
-## 12. Still open
+## 12. Decisions and findings
 
-- Confirm public-by-default and the safeguards in §5 (especially `noindex` and unpublish).
-- Which sample reading appears on the landing preview: a fixed curated example, or the user's
-  most recent?
-- Where the Base44 app source lives. This git repo is currently empty, so the code must be
-  pulled from Base44 (or pushed here) before implementation.
+- **Safeguards in §5: confirmed.**
+- **Landing preview: the user's most recent reading.** With no readings yet, show the empty
+  state (no fixed sample).
+- **Source:** pulled from the Base44 app *PatternDecoder* (`6ae7f72be4360e93fc935ae8`, main)
+  into this repo on 2026-11-28. Every mirrored file is byte-identical to Base44 (checked by
+  sha256). `npm run build` and `npm run lint` pass.
+  - Not mirrored: `package-lock.json` (regenerated locally by `npm install`, not committed),
+    `public/redesign-brief.md` (same brief as `REDESIGN-BRIEF.md`), `src/pages/OAuthConsent.jsx`
+    (not routed or imported), and the unused shadcn primitives in `src/components/ui/`. Only
+    the ones the app imports were copied: button, command, dialog, image (+ helpers),
+    input, input-otp, label, popover, toast, toaster, use-toast.
+- **Finding: `/mfa` is not routed.** The brief (§3) lists `/mfa` as a registered auth route,
+  but `src/App.jsx` registers only `/login`, `/register`, `/forgot-password` and
+  `/reset-password`. `src/pages/Mfa.jsx` exists but is never mounted, and `authMfaFlow.js`
+  redirects to `/mfa`. Ask the owner before adding the route: it's an auth change.

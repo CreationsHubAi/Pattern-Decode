@@ -1,0 +1,185 @@
+{
+  "name": "Reading",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "The pattern the researcher asked to decode"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Field of evidence: any, actors, film, music, news, politics, books, social"
+    },
+    "thesis": {
+      "type": "string",
+      "description": "One sentence naming the shape of the pattern"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short analytical summary"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "speculative",
+        "moderate",
+        "strong"
+      ]
+    },
+    "verdict": {
+      "type": "object",
+      "description": "The conclusion of the reading: how close the branding actually comes to the documented symbols",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "no_resemblance",
+            "generic_motif",
+            "visual_echo",
+            "notable_overlap"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        },
+        "what_would_change_it": {
+          "type": "string"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "person",
+              "work",
+              "branding",
+              "symbol",
+              "institution",
+              "concept",
+              "event"
+            ]
+          },
+          "media": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "text",
+              "other"
+            ],
+            "description": "The medium the evidence for this node is actually seen, watched, heard or read in"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Direct link to an image file of the artefact that renders inline"
+          },
+          "image_origin": {
+            "type": "string",
+            "description": "artifact when the image shows the artefact itself, source when it is the picture the source page publishes"
+          },
+          "artifact": {
+            "type": "string",
+            "description": "For branding nodes: exactly what the artefact is, with its date range"
+          },
+          "visual_features": {
+            "type": "string",
+            "description": "Observable geometry, colour, arrangement, typography"
+          },
+          "lineage": {
+            "type": "string",
+            "description": "Documented origin of the mark: the earlier body that issued or used it, the date, and what changed"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "significance": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "trail": {
+            "type": "string",
+            "enum": [
+              "genealogy",
+              "resemblance",
+              "context"
+            ],
+            "description": "genealogy: a documented, dated chain of origin or influence; resemblance: a visual feature comparison; context: where something appears, with no claim about influence"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "shared_features": {
+            "type": "string"
+          },
+          "differing_features": {
+            "type": "string"
+          },
+          "citation": {
+            "type": "string",
+            "description": "Author, title and year of the document that records a genealogy link"
+          },
+          "citation_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "node_count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "query"
+  ]
+}

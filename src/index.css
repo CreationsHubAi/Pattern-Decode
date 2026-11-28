@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 6% 4%;
+    --foreground: 40 14% 93%;
+    --card: 240 5% 7%;
+    --card-foreground: 40 14% 93%;
+    --popover: 240 6% 6%;
+    --popover-foreground: 40 14% 93%;
+    --primary: 40 52% 60%;
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 40 12% 90%;
+    --muted: 240 4% 11%;
+    --muted-foreground: 40 7% 60%;
+    --accent: 240 4% 15%;
+    --accent-foreground: 40 14% 95%;
+    --destructive: 0 58% 50%;
+    --destructive-foreground: 40 14% 96%;
+    --border: 240 5% 16%;
+    --input: 240 5% 19%;
+    --ring: 40 52% 58%;
+    --radius: 0.35rem;
+    --chart-1: 40 52% 60%;
+    --chart-2: 176 36% 52%;
+    --chart-3: 268 38% 68%;
+    --chart-4: 352 52% 64%;
+    --chart-5: 212 48% 62%;
+
+    --node-person: 352 52% 66%;
+    --node-work: 176 34% 54%;
+    --node-branding: 96 30% 55%;
+    --node-symbol: 40 56% 62%;
+    --node-institution: 212 46% 64%;
+    --node-concept: 268 36% 70%;
+    --node-event: 22 60% 64%;
+
+    --trail-genealogy: 40 56% 62%;
+    --trail-resemblance: 212 48% 64%;
+    --trail-context: 40 6% 58%;
+
+    --font-heading: 'Cormorant Garamond', 'Times New Roman', serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --sidebar-background: 240 6% 5%;
+    --sidebar-foreground: 40 10% 88%;
+    --sidebar-primary: 40 52% 60%;
+    --sidebar-primary-foreground: 240 10% 6%;
+    --sidebar-accent: 240 4% 13%;
+    --sidebar-accent-foreground: 40 12% 92%;
+    --sidebar-border: 240 5% 16%;
+    --sidebar-ring: 40 52% 58%;
+  }
+
+  .dark {
+    --background: 240 6% 4%;
+    --foreground: 40 14% 93%;
+    --card: 240 5% 7%;
+    --card-foreground: 40 14% 93%;
+    --popover: 240 6% 6%;
+    --popover-foreground: 40 14% 93%;
+    --primary: 40 52% 60%;
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 40 12% 90%;
+    --muted: 240 4% 11%;
+    --muted-foreground: 40 7% 60%;
+    --accent: 240 4% 15%;
+    --accent-foreground: 40 14% 95%;
+    --destructive: 0 58% 50%;
+    --destructive-foreground: 40 14% 96%;
+    --border: 240 5% 16%;
+    --input: 240 5% 19%;
+    --ring: 40 52% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+}
+
+@layer utilities {
+  .label-xs {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.2;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .map-field {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.075) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: center;
+  }
+
+  .veil {
+    background: radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.07), transparent 62%);
+  }
+}
