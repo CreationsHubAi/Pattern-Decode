@@ -1,0 +1,126 @@
+{
+  "name": "Report",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "The research question as typed"
+    },
+    "subject": {
+      "type": "string",
+      "description": "What the question turned out to be about"
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": ["person", "organization", "event", "number", "date", "topic"]
+    },
+    "scope_note": {
+      "type": "string",
+      "description": "What was covered, and anything asked about that no source supports"
+    },
+    "targets": {
+      "type": "array",
+      "description": "The numbers tested in this search",
+      "items": { "type": "number" }
+    },
+    "ciphers": {
+      "type": "array",
+      "description": "Cipher keys run in this search",
+      "items": { "type": "string" }
+    },
+    "facts": {
+      "type": "array",
+      "description": "Sourced facts from gatherFacts, each with a verification status",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string", "enum": ["date", "name", "number"] },
+          "label": { "type": "string" },
+          "entity": { "type": "string" },
+          "event_type": { "type": "string" },
+          "date": { "type": "string" },
+          "date_precision": { "type": "string" },
+          "text": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string" },
+          "conflict_note": { "type": "string" },
+          "status": { "type": "string", "enum": ["verified", "unverified", "conflicting"] },
+          "status_reason": { "type": "string" },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "url": { "type": "string" },
+                "outlet": { "type": "string" },
+                "type": { "type": "string" },
+                "check": { "type": "string" },
+                "mentions": { "type": "boolean" },
+                "supports": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "description": "Every exact match the engine found, with its three checks and verdict",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "group": { "type": "string" },
+          "family": { "type": "string" },
+          "target": { "type": "number" },
+          "method": { "type": "string" },
+          "facts": { "type": "array", "items": { "type": "string" } },
+          "working": { "type": "string" },
+          "marker_source": { "type": "string" },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "facts": { "type": "boolean" },
+              "math": { "type": "boolean" },
+              "chance": { "type": "boolean" }
+            }
+          },
+          "verdict": { "type": "string", "enum": ["confirmed", "not_confirmed"] },
+          "failed": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "description": "Chance-check results per (pattern type, number) group",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": { "type": "string" },
+          "family": { "type": "string" },
+          "target": { "type": "number" },
+          "observed": { "type": "number" },
+          "random_rate": { "type": "number" },
+          "p_raw": { "type": "number" },
+          "p_adjusted": { "type": "number" },
+          "chance_pass": { "type": "boolean" }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "description": "Engine run details: iterations, seed, threshold, counts"
+    },
+    "engine_version": { "type": "string" },
+    "gathered_at": { "type": "string" },
+    "confirmed_count": { "type": "number" },
+    "pattern_count": { "type": "number" },
+    "is_public": {
+      "type": "boolean",
+      "description": "Reports are private. Sharing is off and not yet offered."
+    }
+  },
+  "required": ["query"]
+}

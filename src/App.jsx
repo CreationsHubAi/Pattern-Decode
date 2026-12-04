@@ -15,6 +15,7 @@ import Mfa from './pages/Mfa';
 import SharedReading from './pages/SharedReading';
 import Home from './pages/Home';
 import ReadingDetail from './pages/ReadingDetail';
+import ReportDetail from './pages/ReportDetail';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -51,6 +52,7 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/" element={<Home />} />
         <Route path="/reading/:id" element={<ReadingDetail />} />
+        <Route path="/report/:id" element={<ReportDetail />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

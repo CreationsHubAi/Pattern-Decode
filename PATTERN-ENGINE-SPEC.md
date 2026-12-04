@@ -208,7 +208,28 @@ Phasing:
 
 ---
 
-## 10. Decisions log
+## 10. Build status
+
+**Phase 1 (built 2026-12-04):**
+- Engine (`src/lib/engine/`): exact date spans, age at event, 7 date-number methods, 7 English
+  ciphers plus initials, reported figures, 15 fixed calendar markers (including Friday the 13th),
+  and the seeded Monte Carlo chance check (2,000 runs) with multiple-comparison correction.
+  It is plain code, so the same facts always give the same report. Tests: `npm test`.
+- `gatherFacts` function: collects sourced facts, opens every source, checks that the page
+  mentions the fact, and marks each fact verified, unverified or conflicting.
+- `Report` entity. Pages: new search on `/`, report page `/report/:id` with the evidence table
+  (three checks per match), facts and sources, numbers found, method notes, and a re-run with
+  different numbers or ciphers on the same facts.
+- Old symbol readings stay in a read-only archive section.
+
+Design note found while testing: a reported figure equal to the number searched (47 deaths,
+searching 47) is usually why it was searched, so one such match is treated as free and never
+counts as evidence on its own.
+
+Not yet built: timeline, connection-map and briefing views, Wikidata and GDELT ingestion
+(phase 2); astronomy, pop-culture predictions and symbols (phase 3).
+
+## 11. Decisions log
 - 2026-12-04: chance threshold is 1 in 20 (5%), fixed. Ciphers: the full set runs by default
   and can be unticked per search. News is cross-referenced across all sources (GDELT plus
   search and scraping), and a fact needs 2 or more independent outlets.
