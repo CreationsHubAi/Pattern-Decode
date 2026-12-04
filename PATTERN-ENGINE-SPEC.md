@@ -48,7 +48,18 @@ numbers came out exactly, but only numbers the user asked for count toward a ver
 
 1. **Wikidata / Wikipedia:** structured dates (birth, death, start and end of positions, founding).
    This is the main source for timelines.
-2. **News archives:** current and past reports, using search plus article scraping.
+2. **News: cross-referenced across all sources.** The engine does not trust one outlet. It
+   searches the news broadly and counts how many independent outlets report the same date or
+   number:
+   - **GDELT** (free; monitors worldwide news in 100+ languages, back to 2015, with event
+     records back to 1979) for breadth and cross-referencing;
+   - **web and news search plus article scraping** (Firecrawl) to read the actual articles
+     and pull exact dates and figures;
+   - older history comes from Wikipedia and Wikidata and from digitised newspaper archives
+     where available.
+   A news fact counts as verified when **at least 2 independent outlets** agree on it. Where
+   outlets disagree (e.g. a death toll of 47 vs 49), the fact is marked *conflicting* and is
+   not used for matching.
 3. **Astronomy and calendars, computed locally:** eclipses, moon phases, solstices and
    equinoxes, Friday the 13ths, plus religious and esoteric feast days (with sourced calendar
    definitions).
@@ -82,7 +93,9 @@ if all three pass. Otherwise it is **NOT CONFIRMED**, with the failed check name
 The engine counts everything it tried for a search: dates × span units (days, weeks,
 months, years) × ciphers × target numbers. It then estimates the probability of getting
 **at least one** hit of this kind from random dates and names of the same size. The pattern
-passes only if that probability is below a fixed threshold (default 5%, adjustable).
+passes only if that probability is below **1 in 20 (5%)**. In plain terms: if you could
+re-run the same search on random, made-up dates and names, a confirmed pattern is one that
+would turn up by luck in fewer than 1 of every 20 runs. The threshold is fixed in the code.
 Corrections for multiple comparisons are built in.
 
 The report shows the math in plain words, for example: *"Tried 6 ciphers × 4 span units × 2
@@ -107,6 +120,8 @@ will turn up any number for any event.
 - Standard ciphers: English Ordinal, Full Reduction, Reverse Ordinal, Reverse Reduction,
   Sumerian (×6), Hebrew and Greek isopsephy (on transliterations), Jewish/Latin.
 - Letter-position initials (e.g. H=8, P=16).
+- **Every search runs the full standard cipher set by default.** You can untick ciphers
+  per search.
 - Every cipher used is listed in the evidence table and counted by the chance check.
 
 ### 5.3 Astro and calendar
@@ -193,7 +208,7 @@ Phasing:
 
 ---
 
-## 10. Open questions
-- Should the chance threshold default to 5%, or be stricter, such as 1%?
-- Should cipher sets be adjustable per search, or always run the full standard set?
-- Which news source or API is preferred (cost versus coverage)?
+## 10. Decisions log
+- 2026-12-04: chance threshold is 1 in 20 (5%), fixed. Ciphers: the full set runs by default
+  and can be unticked per search. News is cross-referenced across all sources (GDELT plus
+  search and scraping), and a fact needs 2 or more independent outlets.
