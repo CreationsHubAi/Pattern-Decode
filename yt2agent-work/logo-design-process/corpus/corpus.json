@@ -12,7 +12,8 @@
     "NW3Hob026xI",
     "BSxg87CoOu4",
     "y42PI9peurI",
-    "mnSgHLBpOpw"
+    "mnSgHLBpOpw",
+    "N0WD9KG7kEY"
   ],
   "sources": [
     {
@@ -20,9 +21,9 @@
       "id": "5SMxKlH7kZM",
       "url": "https://www.youtube.com/watch?v=5SMxKlH7kZM",
       "dir": "sources/S1-5SMxKlH7kZM",
-      "status": "bot_check",
+      "status": "failed",
       "flags": [],
-      "error": "YouTube asked for a sign-in. Set YT2AGENT_COOKIES_FROM_BROWSER=chrome (or firefox, safari) and rerun, or wait and try from another network."
+      "error": "ERROR: [youtube] 5SMxKlH7kZM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
     },
     {
       "key": "S2",
@@ -149,6 +150,15 @@
       "id": "mnSgHLBpOpw",
       "url": "https://www.youtube.com/watch?v=mnSgHLBpOpw",
       "dir": "sources/S10-mnSgHLBpOpw",
+      "status": "bot_check",
+      "flags": [],
+      "error": "YouTube asked for a sign-in. Set YT2AGENT_COOKIES_FROM_BROWSER=chrome (or firefox, safari) and rerun, or wait and try from another network."
+    },
+    {
+      "key": "S11",
+      "id": "N0WD9KG7kEY",
+      "url": "https://www.youtube.com/watch?v=N0WD9KG7kEY",
+      "dir": "sources/S11-N0WD9KG7kEY",
       "status": "bot_check",
       "flags": [],
       "error": "YouTube asked for a sign-in. Set YT2AGENT_COOKIES_FROM_BROWSER=chrome (or firefox, safari) and rerun, or wait and try from another network."
