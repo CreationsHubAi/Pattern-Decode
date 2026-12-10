@@ -16,7 +16,7 @@ A logo identifies; the thinking behind it (research, the client's own words, a s
 
 - **C1. Test the mark in use, at every size, before the client decides.** Mock it up on real applications from tiny to huge and in one colour. 5 of 8: [S2 10:00] [S5 7:00] [S7 2:56] [S8 9:59] [S9 2:32]. Grade: shown in S2, S8, S9; said in S5, S7.
 - **C2. Explore wide, then narrow hard.** Many options first (hundreds, a page of variations), then cut to a few strong concepts. 3 of 8: [S2 2:01] [S2 9:18] [S3 0:32] [S9 2:32]. Grade: shown.
-- **C3. Each concept carries a story tied to the client's goal.** 3 of 8: [S2 13:06] [S8 7:54] [S8 8:43] [S9 1:47]. Grade: shown.
+- **C3. Each concept carries a story tied to the client's goal.** 2 of 8: [S2 13:41] [S8 7:54] [S8 8:43]. Grade: shown in S2, said in S8. (S9 judges the F1 mark against its brief [S9 1:47], related but not a story per concept.)
 - **C4. Simple and restrained beats interesting; it lasts.** 2 of 8: [S6 0:44] [S6 2:11] [S7 1:19] [S7 3:55]. Grade: said, with marks shown in S6.
 - **C5. Judge the mark as part of a system, against the brief, apart from its art direction.** 3 of 8: [S6 5:08] [S7 2:03] [S9 0:15] [S9 1:47]. Grade: said, shown in S9.
 - **C6. Present a few closely related concepts, never a pile of options.** About four in S2 [S2 10:00], three in S8 [S8 7:54]. 2 of 8. Grade: shown in S2, said in S8.
@@ -26,13 +26,13 @@ A logo identifies; the thinking behind it (research, the client's own words, a s
 ## The method
 
 1. **Start from the client's own words.** Discovery turns what the client said into something organised; the project starts aligned [S8 2:15]. Name the goal and the pain point [S8 5:00]. (said)
-2. **Agree the visual direction first.** A stylescape, a curated board of references the client approves, sets the direction before logo work [S2 1:21] [S8 3:30]. (shown in S2)
+2. **Agree the visual direction first.** A stylescape, a curated reference the client approves, sets the direction before logo work [S2 1:21] [S8 3:30]. (shown in S2)
 3. **Brief the designers and go wide.** Give a creative brief and a few days; designers produce as many options as they can [S2 2:01] [S2 2:50]. Split the work by route: typographic lockups, a monogram or letter mark, a hand-drawn version [S2 0:52]. (said)
 4. **Brainstorm the concept as symbols.** Name the concept, list every metaphor for it, draw fast without judging, hold back the obvious symbol, combine two things, boil each idea down to its most basic sign, fill a page from small to big [S3 0:32] [S3 2:52] [S3 4:07]. (shown)
-5. **Review internally and narrow.** React to specific numbered iterations with concrete fixes: hierarchy, stacking, legibility, relative size, busyness [S2 3:29]. Cut about 10 to 12 strong concepts to about four [S2 9:18] [S2 10:00]. (shown)
+5. **Review internally and narrow.** React to specific numbered iterations with concrete fixes: hierarchy [S2 3:29], stacking [S2 4:13], legibility [S2 5:36], busyness [S2 8:36], one typeface or several [S2 9:18]. Cut about 10 to 12 strong concepts to about four [S2 9:18] [S2 10:00]. (shown)
 6. **Mock up each finalist.** On real objects at huge and tiny scale, in black and white and white on black [S2 10:00]. Use on-brand imagery [S8 10:41]. (said)
 7. **Run the tests.** Aesthetic test, recognisable at every size, visual fatigue, tastemakers' opinions, the timeless mood board [S7 1:19] [S7 2:56] [S7 3:40] [S7 3:55]. (said)
-8. **Present, in person or by phone.** Recap the goal and pain point; replay the client's discovery words and the stylescape in no more than 5 minutes; show three concepts, each with its story, on the same slide sequence; keep a comparison slide in reserve [S8 1:33] [S8 5:00] [S8 6:18] [S8 7:54] [S8 13:46]. (said; slides shown)
+8. **Present, in person or by phone.** Recap the goal and pain point; replay the client's discovery words [S8 6:18] and the patterns and stylescape in no more than 5 minutes [S8 6:50]; show three concepts, each with its story, on the same slide sequence; keep a comparison slide in reserve [S8 1:33] [S8 5:00] [S8 6:18] [S8 7:54] [S8 13:46]. (said; slides shown)
 9. **Ask targeted questions and set a due date.** Steer away from personal preference; do not expect feedback in the room; leave with next steps and a feedback date [S8 18:40] [S8 19:58] [S8 21:10] [S8 21:48]. (said)
 10. **Help the client choose, then refine optically.** Use a placement test (which would look better painted behind the bar) [S2 15:45]; settle colour across all uses [S2 16:30]; balance letters, even counters, make serif weights consistent [S2 18:59]. (shown)
 11. **On a late reversal, find the motive first.** Unpack what drives the change before redesigning [S2 22:37] [S2 23:21]. (shown)
@@ -123,5 +123,6 @@ A logo identifies; the thinking behind it (research, the client's own words, a s
 
 - The corpus is thin: 8 videos, two of them (S4, S5) a poor fit, and three chosen videos could not be fetched. Steps 1 and 2 rest on S8 alone plus S2's references.
 - S8 lists six slide types but counts five; the build keeps the six he lists.
+- S7's tests (aesthetic, sizes, fatigue, tastemakers, mood board) rest on S7 alone; the build adds S9's system check as a sixth.
 - S3's captions are garbled; its rule about the obvious symbol is paraphrased in the notes with low confidence.
 - For PatternDecoder, the critique side (S6, S7, S9) maps to how the app judges a branding lineage; the build stays a design process, as asked.
