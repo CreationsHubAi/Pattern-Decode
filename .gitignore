@@ -37,3 +37,7 @@ dist-ssr
 
 # Local link to a Base44 app, written by `base44 link`
 base44/.app.jsonc
+
+# youtube-to-agent: transcripts and media stay local (the videos belong to their makers)
+yt2agent-work/*/corpus/sources/
+yt2agent-work/*/corpus/frames/
