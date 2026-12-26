@@ -1,0 +1,59 @@
+{
+  "name": "Investigation",
+  "type": "object",
+  "properties": {
+    "query": { "type": "string", "description": "What the researcher asked, in their own words" },
+    "lens": { "type": "string", "description": "Field: any, history, power, war, occult, media" },
+    "question": { "type": "string", "description": "The neutral question the documents were tested against" },
+    "finding": { "type": "string", "description": "What the documents do and do not show" },
+    "summary": { "type": "string" },
+    "case_against": { "type": "string", "description": "The strongest case against the researcher's theory" },
+    "open_questions": { "type": "array", "items": { "type": "string" } },
+    "documents": {
+      "type": "array",
+      "description": "Every source: id, title, author, date, kind, origin (web, archive, upload), url, status, passages [{text, locator, check}]",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "claims": {
+      "type": "array",
+      "description": "Each claim with its grade (verified, debated, speculation), reason, supporting and disputing document ids",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "contradictions": {
+      "type": "array",
+      "description": "Two documents that say different things about one fact, quoted side by side",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "entities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "links": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "places": {
+      "type": "array",
+      "description": "Locations with lat, lng, date, what happened there and the claims they bear on",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "routes": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "videos": {
+      "type": "array",
+      "description": "Footage with provider, verification (verified, reported, unverified) and a graphic flag",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "grade_counts": {
+      "type": "object",
+      "properties": {
+        "verified": { "type": "number" },
+        "debated": { "type": "number" },
+        "speculation": { "type": "number" }
+      }
+    },
+    "share_id": { "type": "string", "description": "Random, non-guessable id used in the public link /r/<share_id>" },
+    "is_public": { "type": "boolean", "description": "Whether the public link is live. Cases are private until the owner publishes." }
+  },
+  "required": ["query"],
+  // A case belongs to the person who ran it. Public links go through getSharedInvestigation.
+  "rls": {
+    "read": { "created_by_id": "{{user.id}}" },
+    "create": { "created_by_id": "{{user.id}}" },
+    "update": { "created_by_id": "{{user.id}}" },
+    "delete": { "created_by_id": "{{user.id}}" }
+  }
+}

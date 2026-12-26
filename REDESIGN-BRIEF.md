@@ -1,5 +1,8 @@
 # PatternDecoder — Redesign Brief
 
+> **Superseded.** This brief describes the earlier symbol-reading app. The app was rebuilt as a
+> document-comparison research tool; see `VISION.md` for the current design.
+
 A handoff document for redesigning the PatternDecoder app. Read this before touching code.
 It records what the app does, what the code already guarantees, and what a redesign is free
 to change versus what it must preserve.
