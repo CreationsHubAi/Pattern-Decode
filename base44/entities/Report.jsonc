@@ -1,0 +1,26 @@
+{
+  "name": "Report",
+  "type": "object",
+  "properties": {
+    "topic_id": { "type": "string" },
+    "topic_slug": { "type": "string" },
+    "topic_title": { "type": "string" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "author_name": { "type": "string" },
+    "status": { "type": "string", "description": "draft or published" },
+    "blocks": {
+      "type": "array",
+      "description": "The report in order: heading, text, claim, quote, image, video. Evidence blocks carry a copy of the item and its sources.",
+      "items": { "type": "object", "additionalProperties": true }
+    }
+  },
+  "required": ["title"],
+  // A published report is a public web page. A draft is its author's alone.
+  "rls": {
+    "read": { "$or": [{ "data.status": "published" }, { "created_by_id": "{{user.id}}" }] },
+    "create": { "created_by_id": "{{user.id}}" },
+    "update": { "created_by_id": "{{user.id}}" },
+    "delete": { "created_by_id": "{{user.id}}" }
+  }
+}

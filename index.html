@@ -1,30 +1,35 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PatternDecoder — conspiracy theories, tested against the record</title>
+    <title>Truth — research any theory against the sources</title>
     <meta
       name="description"
-      content="Name a conspiracy theory. It is split into its claims, the original records and the official account are quoted side by side, every claim is graded, and the theory gets a verdict set by rule."
+      content="Name a theory. Truth finds the documents, photos and footage, maps how they connect, and shows where each claim stands today. Add what you find and build a report from it."
     />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#f8f9fa" />
+    <script>
+      try {
+        if (localStorage.getItem("truth_theme") === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" href="https://media.base44.com/images/public/6ae7f72be4360e93fc935ae8/5cd2919d5_logo.png" />
     <link rel="manifest" href="/manifest.json" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="PatternDecoder" />
-    <meta property="og:title" content="PatternDecoder — conspiracy theories, tested against the record" />
+    <meta property="og:site_name" content="Truth" />
+    <meta property="og:title" content="Truth — research any theory against the sources" />
     <meta
       property="og:description"
-      content="Conspiracy theories tested against original records and the official account, claim by claim, with a verdict set by rule."
+      content="Research any theory against the sources: documents, photos and footage, mapped and weighed claim by claim."
     />
     <meta property="og:image" content="https://media.base44.com/images/public/6ae7f72be4360e93fc935ae8/5cd2919d5_logo.png" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="PatternDecoder — conspiracy theories, tested against the record" />
+    <meta name="twitter:title" content="Truth — research any theory against the sources" />
     <meta
       name="twitter:description"
-      content="Conspiracy theories tested against original records and the official account, claim by claim, with a verdict set by rule."
+      content="Research any theory against the sources: documents, photos and footage, mapped and weighed claim by claim."
     />
   </head>
   <body>

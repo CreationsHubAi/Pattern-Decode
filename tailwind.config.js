@@ -51,6 +51,12 @@ module.exports = {
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
   			},
+  			st: {
+  				established: 'hsl(var(--st-established))',
+  				conflicted: 'hsl(var(--st-conflicted))',
+  				rejected: 'hsl(var(--st-rejected))',
+  				lead: 'hsl(var(--st-lead))'
+  			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',

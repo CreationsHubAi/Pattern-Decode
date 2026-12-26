@@ -12,10 +12,15 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Mfa from './pages/Mfa';
-import SharedCase from './pages/SharedCase';
-import Example from './pages/Example';
 import Home from './pages/Home';
-import CaseDetail from './pages/CaseDetail';
+import Investigate from './pages/Investigate';
+import Topic from './pages/Topic';
+import ReportView from './pages/ReportView';
+import ReportEdit from './pages/ReportEdit';
+import { loginPath } from '@/lib/theme';
+
+// Sends a signed-out visitor to sign in, and back to where they were afterwards.
+const ToLogin = () => <Navigate to={loginPath()} replace />;
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -24,7 +29,7 @@ const AuthenticatedApp = () => {
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -48,11 +53,16 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/mfa" element={<Mfa />} />
-      <Route path="/r/:shareId" element={<SharedCase />} />
-      <Route path="/example" element={<Example />} />
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/case/:id" element={<CaseDetail />} />
+      {/* Anyone can read: the home page, every topic and every published report. */}
+      <Route path="/" element={<Home />} />
+      <Route path="/t/:slug" element={<Topic />} />
+      <Route path="/t/:slug/:section" element={<Topic />} />
+      <Route path="/report/:id" element={<ReportView />} />
+      <Route path="/example" element={<Navigate to="/t/example" replace />} />
+      {/* Starting an investigation and writing a report need an account. */}
+      <Route element={<ProtectedRoute unauthenticatedElement={<ToLogin />} />}>
+        <Route path="/investigate" element={<Investigate />} />
+        <Route path="/report/:id/edit" element={<ReportEdit />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
