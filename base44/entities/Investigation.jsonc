@@ -2,12 +2,15 @@
   "name": "Investigation",
   "type": "object",
   "properties": {
-    "query": { "type": "string", "description": "What the researcher asked, in their own words" },
-    "lens": { "type": "string", "description": "Field: any, history, power, war, occult, media" },
+    "query": { "type": "string", "description": "The conspiracy theory being tested, in the researcher's own words" },
+    "lens": { "type": "string", "description": "Field: any, state, deaths, science, space, societies, history, media" },
     "question": { "type": "string", "description": "The neutral question the documents were tested against" },
+    "verdict": { "type": "string", "description": "Set by rule from the theory's own claims: confirmed, partly, contested, unsupported, contradicted, unrated" },
     "finding": { "type": "string", "description": "What the documents do and do not show" },
     "summary": { "type": "string" },
-    "case_against": { "type": "string", "description": "The strongest case against the researcher's theory" },
+    "case_against": { "type": "string", "description": "The strongest case against the theory" },
+    "origin": { "type": "string", "description": "Where the theory comes from, as far as the documents show" },
+    "kernel": { "type": "string", "description": "The documented facts the theory grew out of, if any" },
     "open_questions": { "type": "array", "items": { "type": "string" } },
     "documents": {
       "type": "array",
@@ -16,7 +19,7 @@
     },
     "claims": {
       "type": "array",
-      "description": "Each claim with its grade (verified, debated, speculation), reason, supporting and disputing document ids",
+      "description": "Each claim with its role (theory, record), grade (verified, debated, speculation), contradicted flag, reason, supporting and disputing document ids",
       "items": { "type": "object", "additionalProperties": true }
     },
     "contradictions": {

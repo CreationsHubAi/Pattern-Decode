@@ -1,12 +1,13 @@
 import { format } from "date-fns";
-import { FOOTAGE, LENS_LABEL, checkLabel, docKind, docNumber, docOrigin } from "@/lib/caseModel";
-import { GRADE_ORDER, gradeCounts, gradeMeta } from "@/lib/grades";
+import { CLAIM_ROLES, FOOTAGE, LENS_LABEL, checkLabel, docKind, docNumber, docOrigin } from "@/lib/caseModel";
+import { GRADE_ORDER, gradeCounts, gradeMeta, verdictMeta } from "@/lib/grades";
 
 // Travels with every way a case leaves the app.
 export const DISCLAIMER =
   "This is research in progress, compiled automatically from public documents. Each claim is " +
-  "graded separately: Verified, Up for debate or Speculation. Check the sources yourself before " +
-  "relying on any of it. A connection on the map is not proof of intent or coordination.";
+  "graded separately: Verified, Up for debate or Speculation. The verdict on a theory speaks only " +
+  "for the documents found here. Check the sources yourself before relying on any of it. A " +
+  "connection on the map is not proof of intent or coordination.";
 
 // Everything a report needs, in reading order. Shared by the Markdown export and the print view.
 export function reportModel(record) {
@@ -18,6 +19,10 @@ export function reportModel(record) {
 
   return {
     title: record?.query || "Untitled case",
+    verdict: verdictMeta(record?.verdict)?.label || "",
+    verdictBlurb: verdictMeta(record?.verdict)?.blurb || "",
+    kernel: record?.kernel || "",
+    origin: record?.origin || "",
     lens: LENS_LABEL[record?.lens] || LENS_LABEL.any,
     date: record?.created_date ? format(new Date(record.created_date), "d MMMM yyyy") : "",
     question: record?.question || "",
@@ -33,8 +38,9 @@ export function reportModel(record) {
         .filter((claim) => claim.grade === grade)
         .map((claim) => ({
           text: claim.text,
+          role: CLAIM_ROLES[claim.role] || "",
           reason: claim.reason || "",
-          note: claim.grade_note || "",
+          note: [claim.contradicted ? "Contradicted: independent sources say otherwise." : "", claim.grade_note || ""].filter(Boolean).join(" "),
           supports: refs(claim.supports),
           disputes: refs(claim.disputes),
           wouldSettle: claim.would_settle || "",
@@ -88,15 +94,18 @@ export function caseMarkdown(record) {
   const out = [];
   out.push(`# ${m.title}`, "", `*${[m.lens, m.date, m.tally].filter(Boolean).join(" · ")}*`, "");
   if (m.question) out.push(`**Question tested:** ${m.question}`, "");
+  if (m.verdict) out.push(`**Verdict on the theory:** ${m.verdict}. ${m.verdictBlurb}`, "");
   out.push("## Finding", "", m.finding, "");
   if (m.summary) out.push(m.summary, "");
-  if (m.caseAgainst) out.push("## The case against", "", m.caseAgainst, "");
+  if (m.kernel) out.push("## What is on the record", "", m.kernel, "");
+  if (m.origin) out.push("## Where the theory comes from", "", m.origin, "");
+  if (m.caseAgainst) out.push("## The case against the theory", "", m.caseAgainst, "");
   out.push(`> ${DISCLAIMER}`, "");
 
   m.grades.forEach((group) => {
     out.push(`## ${group.label}`, "", `*${group.blurb}*`, "");
     group.claims.forEach((claim) => {
-      out.push(`- **${claim.text}**${cite(claim.supports)}`);
+      out.push(`- ${claim.role ? `${claim.role}: ` : ""}**${claim.text}**${cite(claim.supports)}`);
       if (claim.reason) out.push(`  - Why: ${claim.reason}`);
       if (claim.note) out.push(`  - ${claim.note}`);
       if (claim.disputes.length) out.push(`  - Disputed by: [${claim.disputes.join(", ")}]`);

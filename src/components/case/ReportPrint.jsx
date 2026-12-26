@@ -17,16 +17,29 @@ export default function ReportPrint({ record }) {
       </header>
 
       <section className="report-block mt-6 border p-4">
-        <div className="label-xs">Finding</div>
+        <div className="label-xs">{m.verdict ? `Verdict on the theory · ${m.verdict}` : "Finding"}</div>
         <p className="mt-2 font-heading text-[14pt] leading-snug">{m.finding}</p>
+        {m.verdictBlurb ? <p className="mt-2 text-[9.5pt]">{m.verdictBlurb}</p> : null}
         {m.question ? <p className="mt-2 text-[9.5pt]">Question tested: {m.question}</p> : null}
         <p className="mt-3 text-[9pt] italic">{DISCLAIMER}</p>
       </section>
 
       {m.summary ? <p className="mt-5">{m.summary}</p> : null}
+      {m.kernel ? (
+        <section className="report-block mt-5">
+          <h2 className="font-heading text-[16pt]">What is on the record</h2>
+          <p className="mt-2">{m.kernel}</p>
+        </section>
+      ) : null}
+      {m.origin ? (
+        <section className="report-block mt-5">
+          <h2 className="font-heading text-[16pt]">Where the theory comes from</h2>
+          <p className="mt-2">{m.origin}</p>
+        </section>
+      ) : null}
       {m.caseAgainst ? (
         <section className="report-block mt-5">
-          <h2 className="font-heading text-[16pt]">The case against</h2>
+          <h2 className="font-heading text-[16pt]">The case against the theory</h2>
           <p className="mt-2">{m.caseAgainst}</p>
         </section>
       ) : null}
@@ -38,6 +51,7 @@ export default function ReportPrint({ record }) {
           <ul className="mt-2 space-y-2.5">
             {group.claims.map((claim, index) => (
               <li key={index} className="report-block border-l-2 pl-3">
+                {claim.role ? <span className="text-[9pt]">{claim.role}: </span> : null}
                 <strong>{claim.text}</strong>{cite(claim.supports)}
                 {claim.reason ? <div>{claim.reason}</div> : null}
                 {claim.note ? <div className="text-[9pt]">{claim.note}</div> : null}

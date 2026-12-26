@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import GradeBadge from "./GradeBadge";
 import DocRef from "./DocRef";
+import { CLAIM_ROLES } from "@/lib/caseModel";
 import { GRADE_ORDER, gradeColor, gradeCounts, gradeMeta } from "@/lib/grades";
 
 function Refs({ label, ids, docs }) {
@@ -76,12 +77,22 @@ export default function ClaimList({ record }) {
                   className="min-w-0 rounded-md border border-border/60 bg-card/30 p-4"
                   style={{ borderLeft: `2px solid ${gradeColor(key)}` }}
                 >
+                  {CLAIM_ROLES[claim.role] ? (
+                    <div className={`label-xs mb-1.5 ${claim.role === "theory" ? "text-primary/70" : "text-muted-foreground/50"}`}>
+                      {CLAIM_ROLES[claim.role]}
+                    </div>
+                  ) : null}
                   <div className="flex items-start justify-between gap-3">
                     <h4 className="text-[15px] font-medium leading-snug">{claim.text}</h4>
                     <GradeBadge grade={claim.grade} />
                   </div>
                   {claim.reason ? (
                     <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{claim.reason}</p>
+                  ) : null}
+                  {claim.contradicted ? (
+                    <p className="mt-2 font-mono text-[11px] leading-relaxed" style={{ color: "hsl(var(--grade-contradicted))" }}>
+                      Contradicted: independent sources, one with its wording confirmed, say otherwise.
+                    </p>
                   ) : null}
                   {claim.grade_note ? (
                     <p className="mt-2 font-mono text-[11px] leading-relaxed text-muted-foreground/70">{claim.grade_note}</p>

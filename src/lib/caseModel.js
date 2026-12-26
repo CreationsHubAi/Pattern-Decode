@@ -1,22 +1,37 @@
 export const LENSES = [
-  { value: "any", label: "All fields" },
+  { value: "any", label: "Any theory" },
+  { value: "state", label: "Government & intelligence" },
+  { value: "deaths", label: "Assassinations & deaths" },
+  { value: "science", label: "Science & medicine" },
+  { value: "space", label: "Space & UFOs" },
+  { value: "societies", label: "Secret societies & elites" },
   { value: "history", label: "Hidden history" },
-  { value: "power", label: "Power & corruption" },
-  { value: "war", label: "War & human rights" },
-  { value: "occult", label: "Occult & secret societies" },
-  { value: "media", label: "Media & propaganda" },
+  { value: "media", label: "Staged events & media" },
 ];
 
-export const LENS_LABEL = Object.fromEntries(LENSES.map((lens) => [lens.value, lens.label]));
+// The last three are fields that cases saved before the app turned to conspiracy theories still carry.
+export const LENS_LABEL = Object.fromEntries([
+  ...LENSES.map((lens) => [lens.value, lens.label]),
+  ["power", "Power & corruption"],
+  ["war", "War & human rights"],
+  ["occult", "Occult & secret societies"],
+]);
 
+// A spread on purpose: some of these are on the record, some are not, some are in between.
 export const PRESETS = [
-  { query: "Nashville Parthenon: temporary plaster building, or fire-proof from the start?", lens: "history" },
-  { query: "Killing of civilians in Gaza: what the footage and the court findings show", lens: "war" },
-  { query: "The genocide case against Israel at the International Court of Justice", lens: "war" },
-  { query: "Which governments have sanctioned Israeli ministers, settlers or settlement groups", lens: "power" },
-  { query: "Operation Northwoods and other declassified false-flag plans", lens: "power" },
-  { query: "Bohemian Grove: members, rituals and documented influence", lens: "occult" },
+  { query: "The CIA secretly tested mind-control drugs on people who never agreed to it (MKUltra)", lens: "state" },
+  { query: "The Apollo Moon landings were staged in a film studio", lens: "space" },
+  { query: "Lee Harvey Oswald did not act alone in killing President Kennedy", lens: "deaths" },
+  { query: "The second Gulf of Tonkin attack never happened and was used to justify war in Vietnam", lens: "state" },
+  { query: "Fluoride is put in drinking water to harm or pacify the public", lens: "science" },
+  { query: "Bohemian Grove is where the powerful secretly decide policy", lens: "societies" },
 ];
+
+// Whose claim it is: the theory's own, or the established account's.
+export const CLAIM_ROLES = {
+  theory: "The theory says",
+  record: "The established account says",
+};
 
 export const DOC_KINDS = {
   primary: "Original record",

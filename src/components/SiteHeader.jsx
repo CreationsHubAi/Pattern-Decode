@@ -29,7 +29,7 @@ export default function SiteHeader({ right }) {
             <div className="font-heading text-[19px] tracking-wide">
               Pattern<span className="text-primary">Decoder</span>
             </div>
-            <div className="label-xs mt-1 hidden text-muted-foreground/60 sm:block">Documents compared, claims graded</div>
+            <div className="label-xs mt-1 hidden text-muted-foreground/60 sm:block">Conspiracy theories, tested against the record</div>
           </div>
         </Link>
         {right}

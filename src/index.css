@@ -43,6 +43,7 @@
     --grade-verified: 152 40% 58%;
     --grade-debated: 40 62% 62%;
     --grade-speculation: 284 30% 72%;
+    --grade-contradicted: 4 62% 68%;
 
     --font-heading: 'Cormorant Garamond', 'Times New Roman', serif;
     --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -145,6 +146,7 @@
     --grade-verified: 152 60% 24%;
     --grade-debated: 32 70% 30%;
     --grade-speculation: 284 36% 36%;
+    --grade-contradicted: 4 64% 36%;
   }
 
   @page {

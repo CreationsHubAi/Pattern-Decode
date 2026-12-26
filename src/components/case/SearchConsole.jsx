@@ -25,8 +25,8 @@ export default function SearchConsole({ busy, onInvestigate }) {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="What do you want to investigate?"
-              aria-label="What do you want to investigate?"
+              placeholder="Which conspiracy theory do you want to test?"
+              aria-label="Which conspiracy theory do you want to test?"
               maxLength={300}
               className="h-14 min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none placeholder:text-muted-foreground/45"
               disabled={busy}
@@ -37,7 +37,7 @@ export default function SearchConsole({ busy, onInvestigate }) {
               className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-7 label-xs text-primary-foreground transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              {busy ? "Investigating" : "Investigate"}
+              {busy ? "Testing" : "Test it"}
               {!busy ? <ArrowRight className="h-3.5 w-3.5" /> : null}
             </button>
           </div>
@@ -72,7 +72,7 @@ export default function SearchConsole({ busy, onInvestigate }) {
               <input
                 value={doc.title}
                 onChange={(event) => patch(index, { title: event.target.value })}
-                placeholder="Name of the document, e.g. Official Guide, 1897, page 73"
+                placeholder="Name of the document, e.g. Senate hearing transcript, 1977, page 12"
                 aria-label="Name of the document"
                 maxLength={160}
                 disabled={busy}
@@ -134,8 +134,8 @@ export default function SearchConsole({ busy, onInvestigate }) {
 
       {busy ? (
         <p role="status" className="mt-5 font-mono text-[11px] leading-relaxed tracking-wider text-primary/70">
-          Finding documents on both sides, opening each page to check the quotes, then grading the
-          claims · usually one to three minutes. Keep this page open.
+          Finding documents for and against the theory, opening each page to check the quotes,
+          then grading each claim · usually one to three minutes. Keep this page open.
         </p>
       ) : null}
     </div>
