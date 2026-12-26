@@ -1,85 +1,27 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import SiteHeader from "@/components/SiteHeader";
-import SearchConsole from "@/components/home/SearchConsole";
-import ReadingCard from "@/components/home/ReadingCard";
-import MapPreview from "@/components/map/MapPreview";
-import { DOMAIN_LABEL } from "@/lib/domains";
-import { TRAIL_ORDER, trailColor, trailMeta } from "@/lib/trails";
-import { verdictMeta } from "@/lib/verdict";
-import { shareFields } from "@/lib/share";
-
-function LatestPreview({ reading, loading }) {
-  if (loading) {
-    return <div className="h-full min-h-[320px] animate-pulse rounded-md border border-border/50 bg-card/30" />;
-  }
-
-  if (!reading?.nodes?.length) {
-    return (
-      <div className="map-field flex h-full min-h-[320px] flex-col items-center justify-center rounded-md border border-dashed border-border/70 px-8 text-center">
-        <div className="label-xs text-muted-foreground/55">Your latest reading appears here</div>
-        <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted-foreground/60">
-          Decode a pattern and its map lands here: documented lineage, visual comparisons and
-          context, each on its own trail.
-        </p>
-      </div>
-    );
-  }
-
-  const verdict = verdictMeta(reading.verdict?.level);
-  return (
-    <Link
-      to={`/reading/${reading.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-md border border-border/70 bg-card/30 transition-colors hover:border-primary/40"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
-        <span className="label-xs text-muted-foreground/60">Latest reading</span>
-        <span className="label-xs text-muted-foreground/40">
-          {reading.created_date ? formatDistanceToNow(new Date(reading.created_date), { addSuffix: true }) : ""}
-        </span>
-      </div>
-      <div className="map-field relative flex flex-1 items-center">
-        <MapPreview nodes={reading.nodes} edges={reading.edges || []} className="h-auto w-full" />
-        <div className="absolute bottom-3 left-4 flex flex-wrap gap-x-3 gap-y-1">
-          {TRAIL_ORDER.map((key) => (
-            <span key={key} className="label-xs" style={{ color: trailColor(key) }}>
-              {trailMeta(key).short}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="border-t border-border/60 px-4 py-3.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="label-xs text-primary/70">{DOMAIN_LABEL[reading.domain] || "All media"}</span>
-          {verdict ? <span className={`label-xs ${verdict.className}`}>{verdict.label}</span> : null}
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <h2 className="font-heading text-xl leading-snug transition-colors group-hover:text-primary">
-            {reading.query}
-          </h2>
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-primary" />
-        </div>
-      </div>
-    </Link>
-  );
-}
+import SearchConsole from "@/components/case/SearchConsole";
+import CaseCard from "@/components/case/CaseCard";
+import { GRADE_ORDER, gradeColor, gradeCounts, gradeMeta } from "@/lib/grades";
+import { DISCLAIMER } from "@/lib/report";
+import { SAMPLE_CASE } from "@/lib/sampleCase";
 
 export default function Home() {
   const navigate = useNavigate();
-  const [readings, setReadings] = useState([]);
+  const [cases, setCases] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
-    base44.entities.Reading.filter({}, { sort: "-created_date", limit: 9 })
+    base44.entities.Investigation.filter({}, { sort: "-created_date", limit: 12 })
       .then((page) => {
-        if (alive) setReadings(page.items || []);
+        if (alive) setCases(Array.isArray(page) ? page : page?.items || []);
       })
+      .catch(() => {})
       .finally(() => {
         if (alive) setLoadingList(false);
       });
@@ -88,25 +30,23 @@ export default function Home() {
     };
   }, []);
 
-  const handleDecode = async (query, domain) => {
+  const investigate = async (query, lens, documents) => {
     setBusy(true);
     setError("");
     try {
-      const response = await base44.functions.invoke("decodePattern", { query, domain });
+      const response = await base44.functions.invoke("investigate", { query, lens, documents });
       if (response.data?.error) throw new Error(response.data.error);
-      const analysis = response.data.analysis;
-      const created = await base44.entities.Reading.create({
-        ...analysis,
+      const investigation = response.data.investigation;
+      const created = await base44.entities.Investigation.create({
+        ...investigation,
         query,
-        domain,
-        node_count: analysis.nodes.length,
-        ...shareFields(),
+        lens,
+        grade_counts: gradeCounts(investigation.claims),
+        is_public: false,
       });
-      navigate(`/reading/${created.id}`);
+      navigate(`/case/${created.id}`);
     } catch (err) {
-      setError(
-        err?.response?.data?.error || err?.message || "That pattern could not be decoded."
-      );
+      setError(err?.response?.data?.error || err?.message || "The investigation could not be completed.");
       setBusy(false);
     }
   };
@@ -115,64 +55,74 @@ export default function Home() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="veil">
-        <section className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:px-8 lg:pt-20">
+        <section className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:px-8 lg:pt-20">
           <div className="min-w-0">
-            <div className="label-xs text-primary/70">Decode · Trace · Read</div>
+            <div className="label-xs text-primary/70">Search · Compare · Grade</div>
             <h1 className="mt-5 font-heading text-[40px] font-light leading-[1.05] tracking-tight sm:text-6xl">
-              Every pattern leaves
+              Put the documents
               <br />
-              <span className="italic text-primary/90">a constellation.</span>
+              <span className="italic text-primary/90">side by side.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Name a motif and get an evidence map you can cite: the cited, dated lineage of each
-              mark, a feature-by-feature comparison of the branding, and a stated verdict on how
-              close it really comes.
+              Name what you suspect. The original records and the official account are found,
+              quoted against each other, and every claim is graded on its own: verified, up for
+              debate, or speculation. Places go on a world map; footage is listed with how far its
+              origin has been confirmed.
             </p>
-
             <div className="mt-8">
-              <SearchConsole busy={busy} onDecode={handleDecode} />
+              <SearchConsole busy={busy} onInvestigate={investigate} />
               {error ? (
-                <p className="mt-4 font-mono text-[11px] tracking-wider text-destructive">{error}</p>
+                <p role="alert" className="mt-4 font-mono text-[11px] leading-relaxed tracking-wider text-destructive">{error}</p>
               ) : null}
             </div>
           </div>
 
-          <div className="min-h-[320px] lg:min-h-[460px]">
-            <LatestPreview reading={readings[0]} loading={loadingList} />
+          <div className="min-w-0 space-y-5">
+            <div className="rounded-md border border-border/60 bg-card/30 p-5">
+              <div className="label-xs text-muted-foreground/55">How claims are graded</div>
+              <ul className="mt-4 space-y-4">
+                {GRADE_ORDER.map((grade) => (
+                  <li key={grade} className="border-l-2 pl-3" style={{ borderColor: gradeColor(grade) }}>
+                    <div className="label-xs" style={{ color: gradeColor(grade) }}>{gradeMeta(grade).label}</div>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{gradeMeta(grade).blurb}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground/70">
+                The grade is set by rule, not by how convincing a claim sounds. Opinion pieces and
+                social posts never count towards one.
+              </p>
+            </div>
+            <div>
+              <CaseCard record={SAMPLE_CASE} to="/example" tag="Worked example" />
+            </div>
           </div>
         </section>
 
         <section className="border-t border-border/60">
           <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-8">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="font-heading text-2xl">Archive</h2>
+              <h2 className="font-heading text-2xl">Your cases</h2>
               <span className="label-xs text-muted-foreground/45">
-                {readings.length ? `${readings.length} maps` : "none yet"}
+                {cases.length ? `${cases.length} saved` : "none yet"}
               </span>
             </div>
-
             {loadingList ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[0, 1, 2].map((key) => (
-                  <div
-                    key={key}
-                    className="h-[168px] animate-pulse rounded-md border border-border/50 bg-card/30"
-                  />
+                  <div key={key} className="h-[168px] animate-pulse rounded-md border border-border/50 bg-card/30" />
                 ))}
               </div>
-            ) : readings.length ? (
+            ) : cases.length ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {readings.map((reading) => (
-                  <ReadingCard
-                    key={reading.id}
-                    reading={reading}
-                    onOpen={(id) => navigate(`/reading/${id}`)}
-                  />
+                {cases.map((record) => (
+                  <CaseCard key={record.id} record={record} to={`/case/${record.id}`} />
                 ))}
               </div>
             ) : (
               <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground/60">
-                No maps yet. Decode your first pattern above and it will be kept here.
+                No cases yet. Run your first investigation above and it is kept here, private to you
+                until you choose to publish it.
               </p>
             )}
           </div>
@@ -180,10 +130,7 @@ export default function Home() {
 
         <footer className="border-t border-border/60">
           <div className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8">
-            <p className="max-w-2xl font-mono text-[10.5px] leading-relaxed tracking-wide text-muted-foreground/40">
-              PatternDecoder reads culture, not intent. Every map separates what is observed from
-              what is inferred, and marks how firmly each link holds.
-            </p>
+            <p className="max-w-2xl font-mono text-[10.5px] leading-relaxed tracking-wide text-muted-foreground/40">{DISCLAIMER}</p>
           </div>
         </footer>
       </main>

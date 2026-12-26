@@ -1,7 +1,7 @@
 import { base44 } from "@/api/base44Client";
 
 // A share id is 22 random base64url characters (128 bits): not derived from the record id and
-// not guessable, so a reading is only reachable by someone its owner gave the link to.
+// not guessable, so a case is only reachable by someone its owner gave the link to.
 export function newShareId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes))
@@ -14,31 +14,27 @@ export function shareUrl(shareId) {
   return `${window.location.origin}/r/${shareId}`;
 }
 
-// New readings are public by default.
-export function shareFields() {
-  return { share_id: newShareId(), is_public: true };
+export function isShared(record) {
+  return Boolean(record?.share_id) && record?.is_public === true;
 }
 
-export function isShared(reading) {
-  return Boolean(reading?.share_id) && reading?.is_public === true;
-}
-
-// Owner actions. Returns the fields that changed so the caller can merge them into its state.
-export async function publishReading(reading) {
-  const patch = { is_public: true, ...(reading.share_id ? {} : { share_id: newShareId() }) };
-  await base44.entities.Reading.update(reading.id, patch);
+// Owner actions. Each returns the fields that changed so the caller can merge them into state.
+// A case stays private until its owner publishes it.
+export async function publishCase(record) {
+  const patch = { is_public: true, ...(record.share_id ? {} : { share_id: newShareId() }) };
+  await base44.entities.Investigation.update(record.id, patch);
   return patch;
 }
 
-export async function unpublishReading(reading) {
+export async function unpublishCase(record) {
   const patch = { is_public: false };
-  await base44.entities.Reading.update(reading.id, patch);
+  await base44.entities.Investigation.update(record.id, patch);
   return patch;
 }
 
-export async function fetchSharedReading(shareId) {
-  const response = await base44.functions.invoke("getSharedReading", { share_id: shareId });
-  return response?.data?.reading || null;
+export async function fetchSharedCase(shareId) {
+  const response = await base44.functions.invoke("getSharedInvestigation", { share_id: shareId });
+  return response?.data?.investigation || null;
 }
 
 // Share pages stay out of search engines. Call from an effect; returns the cleanup.

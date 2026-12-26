@@ -12,9 +12,10 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Mfa from './pages/Mfa';
-import SharedReading from './pages/SharedReading';
+import SharedCase from './pages/SharedCase';
+import Example from './pages/Example';
 import Home from './pages/Home';
-import ReadingDetail from './pages/ReadingDetail';
+import CaseDetail from './pages/CaseDetail';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -47,10 +48,11 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/mfa" element={<Mfa />} />
-      <Route path="/r/:shareId" element={<SharedReading />} />
+      <Route path="/r/:shareId" element={<SharedCase />} />
+      <Route path="/example" element={<Example />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/" element={<Home />} />
-        <Route path="/reading/:id" element={<ReadingDetail />} />
+        <Route path="/case/:id" element={<CaseDetail />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
