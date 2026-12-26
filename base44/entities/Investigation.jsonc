@@ -9,6 +9,11 @@
     "summary": { "type": "string" },
     "case_against": { "type": "string", "description": "The strongest case against the researcher's theory" },
     "open_questions": { "type": "array", "items": { "type": "string" } },
+    "followups": {
+      "type": "array",
+      "description": "Follow-up searches added to this case: query, date, finding, summary, case_against, and how many claims and documents each added",
+      "items": { "type": "object", "additionalProperties": true }
+    },
     "documents": {
       "type": "array",
       "description": "Every source: id, title, author, date, kind, origin (web, archive, upload), url, status, passages [{text, locator, check}]",

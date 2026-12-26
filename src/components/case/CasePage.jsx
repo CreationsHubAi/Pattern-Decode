@@ -9,7 +9,7 @@ import { LENS_LABEL } from "@/lib/caseModel";
 
 // The frame around a case: the bar with its section tabs, the case band (title, finding, share
 // and report buttons), and the chosen section below.
-export default function CasePage({ status, record, badge, actions, note, missingTitle, missingText, newLabel }) {
+export default function CasePage({ status, record, badge, actions, note, top, missingTitle, missingText, newLabel }) {
   const [tab, setTab] = useState("findings");
   useEffect(() => setTab("findings"), [record?.id, record?.share_id]);
 
@@ -69,6 +69,7 @@ export default function CasePage({ status, record, badge, actions, note, missing
                   {[
                     LENS_LABEL[record.lens] || LENS_LABEL.any,
                     `${(record.documents || []).length} documents`,
+                    (record.followups || []).length ? `${record.followups.length} follow-up ${record.followups.length === 1 ? "search" : "searches"}` : null,
                     record.created_date ? format(new Date(record.created_date), "d MMM yyyy") : null,
                   ].filter(Boolean).join(" · ")}
                 </span>
@@ -83,6 +84,7 @@ export default function CasePage({ status, record, badge, actions, note, missing
         </div>
 
         <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 lg:px-6">
+          {top}
           <CaseView record={record} tab={tab} />
         </main>
       </div>

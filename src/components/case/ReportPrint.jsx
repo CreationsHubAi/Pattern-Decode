@@ -107,6 +107,20 @@ export default function ReportPrint({ record }) {
         </section>
       ) : null}
 
+      {m.followups.length ? (
+        <section className="mt-6">
+          <h2 className="font-heading text-[16pt]">Follow-up searches</h2>
+          <ul className="mt-2 space-y-2">
+            {m.followups.map((item, index) => (
+              <li key={index} className="report-block">
+                <strong>{item.query}:</strong> {item.finding}
+                {item.caseAgainst ? <div className="text-[9.5pt]">The case against: {item.caseAgainst}</div> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {m.openQuestions.length ? (
         <section className="mt-6">
           <h2 className="font-heading text-[16pt]">Still open</h2>

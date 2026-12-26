@@ -25,6 +25,7 @@ export function reportModel(record) {
     summary: record?.summary || "",
     caseAgainst: record?.case_against || "",
     openQuestions: record?.open_questions || [],
+    followups: (record?.followups || []).map((item) => ({ query: item.query, finding: item.finding || "", caseAgainst: item.case_against || "" })),
     tally: GRADE_ORDER.map((grade) => `${counts[grade]} ${gradeMeta(grade).label.toLowerCase()}`).join(" · "),
     grades: GRADE_ORDER.map((grade) => ({
       label: gradeMeta(grade).label,
@@ -131,6 +132,13 @@ export function caseMarkdown(record) {
     out.push("## Footage", "");
     m.videos.forEach((video) => {
       out.push(`- [${video.title}](${video.url})${video.by ? `, ${video.by}` : ""}. ${video.status}.${video.graphic ? " Graphic." : ""} ${video.shows}`.trim());
+    });
+    out.push("");
+  }
+  if (m.followups.length) {
+    out.push("## Follow-up searches", "");
+    m.followups.forEach((item) => {
+      out.push(`- **${item.query}**: ${item.finding}${item.caseAgainst ? ` The case against: ${item.caseAgainst}` : ""}`.trim());
     });
     out.push("");
   }

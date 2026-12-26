@@ -198,10 +198,10 @@ const CASE_SCHEMA = {
   required: ['finding', 'summary', 'case_against', 'claims'],
 };
 
-function planPrompt(query: string, lens: string) {
+function planPrompt(query: string, lens: string, parent: string) {
   return `A researcher typed this into a document-research tool: "${query}"
 Field: ${LENS_TEXT[lens]}.
-
+${parent ? `This is a follow-up search inside a larger case about: "${parent}". Read the follow-up in that context and keep the question about the follow-up itself.\n` : ''}
 Prepare the search. Return:
 - "question": the neutral question a careful investigator would ask to test this, in one sentence. Keep the subject; drop any conclusion the wording assumes.
 - "key_terms": 4 to 8 single words or short names that would appear in a document about this (names, places, materials, years). No generic words.
@@ -507,7 +507,8 @@ export default async function (req: Request): Promise<Response> {
       .map((d: any) => ({ title: text(d?.title, 160), body: String(d?.text || '').slice(0, 40000) }))
       .filter((d: any) => d.title && d.body.trim().length > 40);
 
-    const plan = await ask(base44, planPrompt(query, lens), PLAN_SCHEMA, false);
+    const parent = typeof body?.parent === 'string' ? body.parent.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+    const plan = await ask(base44, planPrompt(query, lens, parent), PLAN_SCHEMA, false);
     const question = text(plan?.question, 300) || query;
     const terms = (Array.isArray(plan?.key_terms) ? plan.key_terms : []).map((t: unknown) => text(t, 40)).filter(Boolean).slice(0, 8);
     const archiveQueries = (Array.isArray(plan?.archive_queries) ? plan.archive_queries : []).map(words).filter(Boolean);

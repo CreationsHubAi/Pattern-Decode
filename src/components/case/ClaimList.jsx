@@ -105,6 +105,9 @@ export default function ClaimList({ record }) {
           <p className="mt-2 max-w-[70ch] text-muted-foreground">
             {[selected.reason, selected.grade_note].filter(Boolean).join(" ")}
           </p>
+          {selected.from ? (
+            <p className="mt-2 text-[13.5px] text-muted-foreground">Added by the follow-up search “{selected.from}”.</p>
+          ) : null}
           <div className="mt-6 grid gap-5">
             {(selected.supports || []).map((id) => {
               const doc = byId(id);

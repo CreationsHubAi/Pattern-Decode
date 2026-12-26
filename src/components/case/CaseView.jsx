@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import { Loader2 } from "lucide-react";
+import { format } from "date-fns";
 import ClaimList from "./ClaimList";
 import Compare from "./Compare";
 import Connections from "./Connections";
@@ -8,6 +9,8 @@ import Footage from "./Footage";
 import { DISCLAIMER } from "@/lib/report";
 
 const WorldMap = lazy(() => import("./WorldMap"));
+
+const plural = (n, word) => `${n || 0} ${word}${n === 1 ? "" : "s"}`;
 
 export function caseTabs(record) {
   return [
@@ -40,6 +43,30 @@ export default function CaseView({ record, tab }) {
               </section>
             ) : null}
           </div>
+          {(record.followups || []).length ? (
+            <section className="panel overflow-hidden">
+              <h2 className="border-b border-border bg-secondary px-4 py-3 text-lg font-bold sm:px-6">Follow-up searches</h2>
+              <ol className="divide-y divide-border">
+                {record.followups.map((item, index) => (
+                  <li key={index} className="px-4 py-4 sm:px-6">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <h3 className="font-bold">{item.query}</h3>
+                      <span className="text-[13.5px] text-muted-foreground">
+                        {[
+                          item.date ? format(new Date(item.date), "d MMM yyyy") : null,
+                          `added ${plural(item.added?.claims, "claim")}, ${plural(item.added?.documents, "source")}`,
+                        ].filter(Boolean).join(" · ")}
+                      </span>
+                    </div>
+                    {item.finding ? <p className="mt-1 max-w-[80ch]">{item.finding}</p> : null}
+                    {item.case_against ? (
+                      <p className="mt-1.5 max-w-[80ch] text-[14.5px] text-muted-foreground"><b className="text-foreground">The case against:</b> {item.case_against}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
           <p className="max-w-[90ch] text-[13.5px] text-muted-foreground">{DISCLAIMER}</p>
         </div>
       ) : null}

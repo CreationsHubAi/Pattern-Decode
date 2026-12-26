@@ -6,7 +6,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const SHARE_ID = /^[A-Za-z0-9_-]{16,64}$/;
 const PUBLIC_FIELDS = [
-  'share_id', 'query', 'lens', 'question', 'finding', 'summary', 'case_against', 'open_questions',
+  'share_id', 'query', 'lens', 'question', 'finding', 'summary', 'case_against', 'open_questions', 'followups',
   'documents', 'claims', 'contradictions', 'entities', 'links', 'places', 'routes', 'videos',
   'grade_counts', 'created_date',
 ];
