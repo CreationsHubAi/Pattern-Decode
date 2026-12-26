@@ -13,7 +13,7 @@ const HEADER_LINK =
 
 // The frame around a case: header, title line, report buttons, and whatever the page adds beside
 // the title (the owner's share control, a note on the example).
-export default function CasePage({ status, record, eyebrow, aside, missingTitle, missingText, backLabel = "New investigation" }) {
+export default function CasePage({ status, record, eyebrow, aside, missingTitle, missingText, backLabel = "Test another theory" }) {
   const back = (
     <Link to="/" className={HEADER_LINK}>
       <ArrowLeft className="h-3 w-3" />

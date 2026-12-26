@@ -2,8 +2,11 @@
 // their own (tests/investigation.test.js). Everything the model returns passes through here:
 // what it says about a source is checked, and a grade it cannot back up is moved down.
 
-export const LENSES = ['any', 'history', 'power', 'war', 'occult', 'media'];
+export const LENSES = ['any', 'state', 'deaths', 'science', 'space', 'societies', 'history', 'media'];
 export const GRADES = ['verified', 'debated', 'speculation'];
+// A claim is either one the conspiracy theory makes or one from the established account.
+export const CLAIM_ROLES = ['theory', 'record'];
+export const VERDICTS = ['confirmed', 'partly', 'contested', 'unsupported', 'contradicted', 'unrated'];
 export const DOC_KINDS = [
   'primary', 'official', 'court', 'academic', 'news', 'ngo', 'reference', 'commentary', 'social', 'upload',
 ];
@@ -14,12 +17,14 @@ export const FOOTAGE = ['verified', 'reported', 'unverified'];
 const WEAK_KINDS = ['commentary', 'social'];
 
 export const LENS_TEXT: Record<string, string> = {
-  any: 'any field where checkable evidence exists',
-  history: 'history and how it has been recorded: building records, guidebooks, maps, census and newspaper archives compared with later accounts',
-  power: 'government, corporate and financial power: legislation, contracts, lobbying and donation records, declassified files, court rulings, sanctions and audits',
-  war: 'war and human rights: UN and court findings, human-rights investigations, casualty records, open-source footage analysis and official statements from every side',
-  occult: 'occult and esoteric subjects: the published texts, membership records, symbols and their documented origins, and what scholars say about them',
-  media: 'media and propaganda: how a story was reported, corrected, dropped or contradicted across outlets',
+  any: 'any conspiracy theory where checkable evidence exists',
+  state: 'government and intelligence: covert programmes, false flags, surveillance and cover-ups, tested against declassified files, congressional and parliamentary inquiries, court rulings, audits and inspector-general reports',
+  deaths: 'assassinations and disputed deaths: autopsy and forensic reports, commission and inquest findings, court records, witness testimony and the files released since',
+  science: 'science, medicine and technology: published studies, regulator and trial records, patents, company documents disclosed in court, and the findings of scientific bodies',
+  space: 'space, UFOs and unexplained phenomena: mission records, telemetry and samples, independent tracking by other countries, official UAP reports and declassified project files',
+  societies: 'secret societies and elite networks: published texts, membership and attendance records, leaked or released minutes, and what historians have documented about their real influence',
+  history: 'hidden or rewritten history: building records, guidebooks, maps, census and newspaper archives from the time, compared with later accounts',
+  media: 'staged events, propaganda and media manipulation: how a story was reported, corrected, dropped or contradicted across outlets, and what footage analysis and official inquiries found',
 };
 
 export function text(value: unknown, limit: number): string {
@@ -251,6 +256,28 @@ export function enforceGrade(asked: unknown, supportIds: unknown, docs: any[]): 
   return { grade: 'verified', note: '' };
 }
 
+// "Contradicted" is the mirror of "Verified": no usable document backs the claim, while the
+// documents against it would be enough to verify a claim on their own.
+export function isContradicted(grade: string, disputeIds: unknown, docs: any[]): boolean {
+  return grade === 'speculation' && enforceGrade('verified', disputeIds, docs).grade === 'verified';
+}
+
+// The verdict on the theory as a whole, counted from the grades of the claims the theory itself
+// makes. Claims from the established account do not move it. Like the grades, it is set by rule.
+export function theoryVerdict(claims: any[]): string {
+  const theory = list(claims).filter((c) => c?.role === 'theory');
+  const total = theory.length;
+  if (!total) return 'unrated';
+  const verified = theory.filter((c) => c.grade === 'verified').length;
+  const debated = theory.filter((c) => c.grade === 'debated').length;
+  const contradicted = theory.filter((c) => c.contradicted === true).length;
+  if (verified >= 2 && verified * 3 >= total * 2 && !contradicted) return 'confirmed';
+  if (verified) return 'partly';
+  if (contradicted * 2 >= total) return 'contradicted';
+  if (debated) return 'contested';
+  return 'unsupported';
+}
+
 // ---- The finished case -------------------------------------------------------------------
 
 function coordinates(raw: any): { lat: number; lng: number } | null {
@@ -272,14 +299,18 @@ export function assemble(raw: any, docs: any[], videos: any[]) {
     .map((c, i) => {
       const supports = cited(c.supports);
       const { grade, note } = enforceGrade(c.grade, supports, docs);
+      const disputes = cited(c.disputes).filter((id) => !supports.includes(id));
       return {
         id: `c${i + 1}`,
         text: text(c.text, 400),
+        // Unless it is marked as the theory's own, a claim does not count towards the verdict.
+        role: oneOf(c.role, CLAIM_ROLES, 'record'),
         grade,
         grade_note: note,
+        contradicted: isContradicted(grade, disputes, docs),
         reason: text(c.reason, 500),
         supports,
-        disputes: cited(c.disputes).filter((id) => !supports.includes(id)),
+        disputes,
         would_settle: text(c.would_settle, 300),
       };
     });
@@ -384,8 +415,11 @@ export function assemble(raw: any, docs: any[], videos: any[]) {
   }).filter((v) => v.relevant).map(({ relevant: _relevant, ...v }) => v);
 
   return {
+    verdict: theoryVerdict(claims),
     finding: text(raw?.finding, 500),
     summary: text(raw?.summary, 1800),
+    origin: text(raw?.origin, 900),
+    kernel: text(raw?.kernel, 700),
     case_against: text(raw?.case_against, 1200),
     open_questions: list(raw?.open_questions).map((q) => text(q, 300)).filter(Boolean).slice(0, 6),
     documents: docs,

@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import SiteHeader from "@/components/SiteHeader";
 import SearchConsole from "@/components/case/SearchConsole";
 import CaseCard from "@/components/case/CaseCard";
-import { GRADE_ORDER, gradeColor, gradeCounts, gradeMeta } from "@/lib/grades";
+import { GRADE_ORDER, VERDICTS, VERDICT_ORDER, gradeColor, gradeCounts, gradeMeta } from "@/lib/grades";
 import { DISCLAIMER } from "@/lib/report";
 import { SAMPLE_CASE } from "@/lib/sampleCase";
 
@@ -46,7 +46,7 @@ export default function Home() {
       });
       navigate(`/case/${created.id}`);
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || "The investigation could not be completed.");
+      setError(err?.response?.data?.error || err?.message || "The theory could not be tested this time.");
       setBusy(false);
     }
   };
@@ -57,17 +57,18 @@ export default function Home() {
       <main className="veil">
         <section className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:px-8 lg:pt-20">
           <div className="min-w-0">
-            <div className="label-xs text-primary/70">Search · Compare · Grade</div>
+            <div className="label-xs text-primary/70">Conspiracy theories · tested against the record</div>
             <h1 className="mt-5 font-heading text-[40px] font-light leading-[1.05] tracking-tight sm:text-6xl">
-              Put the documents
+              Name the theory.
               <br />
-              <span className="italic text-primary/90">side by side.</span>
+              <span className="italic text-primary/90">See what holds up.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Name what you suspect. The original records and the official account are found,
-              quoted against each other, and every claim is graded on its own: verified, up for
-              debate, or speculation. Places go on a world map; footage is listed with how far its
-              origin has been confirmed.
+              Some conspiracy theories turned out to be true. Many did not. Type one in and it is
+              split into the separate claims it makes. The original records and the official
+              account are found and quoted against each other, every claim is graded on its own,
+              and the theory gets a verdict: borne out, part documented, still contested,
+              unsupported, or contradicted by the record.
             </p>
             <div className="mt-8">
               <SearchConsole busy={busy} onInvestigate={investigate} />
@@ -91,6 +92,21 @@ export default function Home() {
               <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground/70">
                 The grade is set by rule, not by how convincing a claim sounds. Opinion pieces and
                 social posts never count towards one.
+              </p>
+            </div>
+            <div className="rounded-md border border-border/60 bg-card/30 p-5">
+              <div className="label-xs text-muted-foreground/55">The verdict on a theory</div>
+              <ul className="mt-4 space-y-3">
+                {VERDICT_ORDER.map((verdict) => (
+                  <li key={verdict} className="border-l-2 pl-3" style={{ borderColor: `hsl(var(${VERDICTS[verdict].token}))` }}>
+                    <div className="label-xs" style={{ color: `hsl(var(${VERDICTS[verdict].token}))` }}>{VERDICTS[verdict].label}</div>
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{VERDICTS[verdict].blurb}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground/70">
+                The verdict is counted from the grades of the theory&apos;s own claims. The official
+                account is tested the same way and gets no benefit of the doubt.
               </p>
             </div>
             <div>
@@ -121,7 +137,7 @@ export default function Home() {
               </div>
             ) : (
               <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground/60">
-                No cases yet. Run your first investigation above and it is kept here, private to you
+                No cases yet. Test your first theory above and it is kept here, private to you
                 until you choose to publish it.
               </p>
             )}

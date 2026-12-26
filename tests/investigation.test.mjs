@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assemble, enforceGrade, excerpts, htmlToText, mergeDocuments, quoteFound, safeUrl, videoRef,
+  assemble, enforceGrade, excerpts, htmlToText, isContradicted, mergeDocuments, quoteFound, safeUrl, theoryVerdict, videoRef,
 } from '../base44/shared/investigation.ts';
+import { SAMPLE_CASE } from '../src/lib/sampleCase.js';
 
 const doc = (id, over = {}) => ({
   id, title: id, kind: 'reference', origin: 'web', url: `https://${id}.example.org/page`, status: 'ok',
@@ -102,6 +103,8 @@ test('assemble drops what the documents do not back up', () => {
   }, docs, videos);
 
   assert.deepEqual(out.claims.map((c) => c.grade), ['verified', 'speculation']);
+  assert.deepEqual(out.claims.map((c) => c.role), ['record', 'record'], 'a claim is the theory\'s only when marked so');
+  assert.equal(out.verdict, 'unrated');
   assert.deepEqual(out.claims[0].supports, ['d1', 'd2']);
   assert.match(out.claims[1].grade_note, /Moved down/);
   assert.deepEqual(out.contradictions.map((c) => c.title), ['real']);
@@ -113,4 +116,51 @@ test('assemble drops what the documents do not back up', () => {
   assert.equal(out.videos.length, 1);
   assert.equal(out.videos[0].verification, 'reported', 'verified footage must name who verified it');
   assert.equal(out.videos[0].place, 'p1');
+});
+
+test('a claim is contradicted only when the documents against it would verify a claim', () => {
+  const docs = [doc('a'), doc('b'), doc('c', { kind: 'commentary' })];
+  assert.equal(isContradicted('speculation', ['a', 'b'], docs), true);
+  assert.equal(isContradicted('speculation', ['a'], docs), false, 'one source is not enough');
+  assert.equal(isContradicted('speculation', ['a', 'c'], docs), false, 'opinion does not count');
+  assert.equal(isContradicted('debated', ['a', 'b'], docs), false, 'a backed claim is contested, not contradicted');
+});
+
+test('the verdict is counted from the theory\'s own claims', () => {
+  const t = (grade, contradicted = false) => ({ role: 'theory', grade, contradicted });
+  const r = (grade) => ({ role: 'record', grade, contradicted: false });
+  assert.equal(theoryVerdict([r('verified'), r('verified')]), 'unrated');
+  assert.equal(theoryVerdict([t('verified'), t('verified'), t('debated')]), 'confirmed');
+  assert.equal(theoryVerdict([t('verified'), t('verified'), t('speculation', true)]), 'partly', 'a contradicted claim rules out confirmed');
+  assert.equal(theoryVerdict([t('verified')]), 'partly', 'one verified claim is not a confirmed theory');
+  assert.equal(theoryVerdict([t('verified'), t('speculation'), t('speculation')]), 'partly');
+  assert.equal(theoryVerdict([t('debated'), t('speculation')]), 'contested');
+  assert.equal(theoryVerdict([t('speculation'), t('speculation')]), 'unsupported');
+  assert.equal(theoryVerdict([t('speculation', true), t('speculation')]), 'contradicted');
+  assert.equal(theoryVerdict([t('speculation', true), t('debated'), t('speculation')]), 'contested');
+  assert.equal(theoryVerdict([t('speculation', true), r('verified'), r('verified')]), 'contradicted', 'the established account does not move it');
+});
+
+test('assemble marks the theory\'s claims, what contradicts them, and the verdict', () => {
+  const docs = [doc('d1'), doc('d2')];
+  const out = assemble({
+    finding: 'f', summary: 's', case_against: 'a', origin: 'o', kernel: 'k',
+    claims: [
+      { text: 'It was staged', role: 'theory', grade: 'debated', reason: 'r', supports: [], disputes: ['d1', 'd2'] },
+      { text: 'It happened as reported', role: 'record', grade: 'verified', reason: 'r', supports: ['d1', 'd2'] },
+      { text: 'Unlabelled', role: 'nonsense', grade: 'speculation', reason: 'r' },
+    ],
+  }, docs, []);
+  assert.deepEqual(out.claims.map((c) => c.role), ['theory', 'record', 'record']);
+  assert.deepEqual(out.claims.map((c) => c.contradicted), [true, false, false]);
+  assert.equal(out.verdict, 'contradicted');
+  assert.equal(out.origin, 'o');
+  assert.equal(out.kernel, 'k');
+});
+
+test('the worked example carries the verdict the rules give it', () => {
+  assert.equal(SAMPLE_CASE.verdict, theoryVerdict(SAMPLE_CASE.claims));
+  for (const claim of SAMPLE_CASE.claims) {
+    assert.equal(claim.contradicted, isContradicted(claim.grade, claim.disputes, SAMPLE_CASE.documents), claim.id);
+  }
 });

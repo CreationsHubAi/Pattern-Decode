@@ -1,23 +1,24 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  DOC_KINDS, ENTITY_TYPES, FOOTAGE, GRADES, LENSES, LENS_TEXT,
+  CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, GRADES, LENSES, LENS_TEXT,
   assemble, excerpts, hostOf, htmlToText, mergeDocuments, normalize, quoteFound, safeUrl, text, videoRef,
 } from '../../shared/investigation.ts';
 
-// One investigation, in four steps:
-//   1. plan      turn the researcher's words into a neutral question and search terms
+// One conspiracy theory, tested in four steps:
+//   1. plan      turn the theory as the researcher worded it into a neutral question and search terms
 //   2. gather    three web searches (the case for, the case against, footage) plus scanned
 //                originals from the Internet Archive and any text the researcher pasted in
 //   3. check     open every page and confirm the quoted wording is really on it
-//   4. weigh     compare the documents, grade each claim, place it on the map
-// The grading rules themselves live in base44/shared/investigation.ts.
+//   4. weigh     split the theory into its claims, compare the documents, grade each claim
+// The grading rules and the verdict on the theory live in base44/shared/investigation.ts.
 
-const AGENT = { 'User-Agent': 'PatternDecoder/2.0 (document research tool)' };
+const AGENT = { 'User-Agent': 'PatternDecoder/3.0 (document research tool)' };
 
 const RULES = `HOUSE RULES (they apply to everything you return):
 - Real, checkable sources only. Never invent a document, a quotation, a person, a date or a web address. If you cannot find something, leave it out.
 - A quotation is the source's exact words, copied character for character. Never paraphrase inside a quotation.
-- The job is to TEST the researcher's theory, not to confirm it. Look as hard for the evidence against it as for the evidence for it.
+- The job is to TEST the conspiracy theory, not to confirm it and not to debunk it. Some conspiracy theories turned out to be true and are now on the record; many are false; most are a mix. Look as hard for the evidence against it as for the evidence for it, and let the documents decide.
+- An official account is a source like any other: it is weighed on the documents, not taken on trust. The same goes for the theory's proponents. Never mock the theory or the people who hold it.
 - Wrongdoing belongs to the specific people, governments, companies, organisations and decisions that the record names. Never attribute it to an ethnic, religious or national group as a whole, and never treat membership of such a group as evidence of anything. If the researcher's wording does that, investigate where that claim comes from and what the record shows, and say so plainly.
 - For a living or historical person: only what is on the record (their acts, statements, rulings against them). An allegation is reported as an allegation, with who makes it. Never state that someone committed a crime unless a court or official inquiry found it.
 - Sober, plain language. No sensational wording.`;
@@ -92,6 +93,8 @@ const CASE_SCHEMA = {
     finding: { type: 'string' },
     summary: { type: 'string' },
     case_against: { type: 'string' },
+    origin: { type: 'string' },
+    kernel: { type: 'string' },
     open_questions: ref,
     claims: {
       type: 'array',
@@ -99,13 +102,14 @@ const CASE_SCHEMA = {
         type: 'object',
         properties: {
           text: { type: 'string' },
+          role: { type: 'string', enum: CLAIM_ROLES },
           grade: { type: 'string', enum: GRADES },
           reason: { type: 'string' },
           supports: ref,
           disputes: ref,
           would_settle: { type: 'string' },
         },
-        required: ['text', 'grade', 'reason'],
+        required: ['text', 'role', 'grade', 'reason'],
       },
     },
     contradictions: {
@@ -199,11 +203,11 @@ const CASE_SCHEMA = {
 };
 
 function planPrompt(query: string, lens: string) {
-  return `A researcher typed this into a document-research tool: "${query}"
+  return `A researcher typed this conspiracy theory, or a suspicion that amounts to one, into a tool that tests such theories against documents: "${query}"
 Field: ${LENS_TEXT[lens]}.
 
 Prepare the search. Return:
-- "question": the neutral question a careful investigator would ask to test this, in one sentence. Keep the subject; drop any conclusion the wording assumes.
+- "question": the neutral question a careful investigator would ask to find out whether the theory is true, in one sentence. Keep the subject; drop any conclusion the wording assumes, in either direction.
 - "key_terms": 4 to 8 single words or short names that would appear in a document about this (names, places, materials, years). No generic words.
 - "archive_queries": 1 to 3 short keyword searches (2 to 4 words each, no punctuation) for finding scanned books, guidebooks, reports or pamphlets about the subject in a library catalogue. Empty if old printed sources would not help.
 - "footage_terms": 2 to 4 words for finding video of the subject.
@@ -212,11 +216,11 @@ Prepare the search. Return:
 
 function gatherPrompt(question: string, query: string, lens: string, side: 'for' | 'against') {
   const want = side === 'for'
-    ? `the documents that the researcher's theory rests on, and the ORIGINAL records closest to the events: documents from the time (guidebooks, manuals, reports, minutes, contracts, letters, court filings, declassified files, official statistics), and first-hand reporting. Prefer the original document over an article about it.`
-    : `the established account and the strongest evidence AGAINST the researcher's theory: what official bodies, courts, historians and investigators say; primary records that contradict the theory; fact-checks of it; and the ordinary explanations for whatever looks strange.`;
+    ? `the documents that the conspiracy theory rests on, and the ORIGINAL records closest to the events: documents from the time (reports, minutes, memos, contracts, letters, court filings, declassified files, inquiry transcripts, official statistics), and first-hand reporting. Prefer the original document over an article about it. Include the earliest dated statement of the theory you can find (who first made it, where and when) and the evidence its best-known proponents cite. If any part of the theory has since been admitted, declassified or established by an inquiry or court, find that record.`
+    : `the established account and the strongest evidence AGAINST the conspiracy theory: what official bodies, courts, scientists, historians and investigators say; primary records that contradict the theory; independent checks of it (other countries, rival institutions, later re-investigations); fact-checks of it; and the ordinary explanations for whatever looks strange.`;
   return `You are gathering documents for an investigator. Use live web search.
 
-THE RESEARCHER'S WORDS: "${query}"
+THE THEORY, IN THE RESEARCHER'S WORDS: "${query}"
 THE QUESTION BEING TESTED: ${question}
 FIELD: ${LENS_TEXT[lens]}
 
@@ -233,9 +237,9 @@ Return only the JSON object.`;
 }
 
 function footagePrompt(question: string, query: string) {
-  return `Use live web search to find VIDEO that documents this subject.
+  return `Use live web search to find VIDEO that documents the subject of this conspiracy theory.
 
-THE RESEARCHER'S WORDS: "${query}"
+THE THEORY, IN THE RESEARCHER'S WORDS: "${query}"
 THE QUESTION BEING TESTED: ${question}
 
 Return up to 8 videos. Prefer footage whose origin is known: news agencies and broadcasters, UN bodies, courts and official hearings, human-rights organisations, open-source verification teams, and archives. Include footage that supports the theory and footage that cuts against it.
@@ -259,9 +263,9 @@ function weighPrompt(question: string, query: string, lens: string, docs: any[],
   }));
   const reel = videos.map((v) => ({ id: v.id, title: v.title, publisher: v.publisher, date: v.date, shows: v.shows }));
 
-  return `You are the investigator. Weigh the documents below and write up the case. Use ONLY these documents and videos: no outside knowledge for facts, quotations or sources.
+  return `You are the investigator. Weigh the documents below and write up what they show about this conspiracy theory. Use ONLY these documents and videos: no outside knowledge for facts, quotations or sources.
 
-THE RESEARCHER'S WORDS: "${query}"
+THE THEORY, IN THE RESEARCHER'S WORDS: "${query}"
 THE QUESTION BEING TESTED: ${question}
 FIELD: ${LENS_TEXT[lens]}
 
@@ -272,7 +276,8 @@ VIDEOS:
 ${JSON.stringify(reel)}
 
 Return:
-1. "claims": 6 to 12 separate claims that together make up the theory AND the established account. Split compound claims: one fact per claim. Include the claims the researcher's wording assumes, even if the documents do not bear them out. For each:
+1. "claims": 6 to 12 separate claims. First break the theory into the 3 to 7 claims it actually makes, from the checkable facts it starts from to the hidden plan, motive or cover-up it ends with; then add the main claims of the established account. Split compound claims: one fact per claim. Include the claims the researcher's wording assumes, even if the documents do not bear them out. For each:
+   - "role": theory (a claim the conspiracy theory makes) or record (a claim of the established account, or a background fact both sides accept).
    - "grade":
        verified     the documents establish it: at least two independent sources, at least one of them an original record, official finding, court ruling or direct documentation, and no serious source disputes it.
        debated      credible sources support it, but it is contested, rests on a single source, or the sources disagree.
@@ -282,7 +287,9 @@ Return:
    - "supports": ids of the documents that back it. "disputes": ids of the documents that cut against it.
    - "would_settle": the specific record that would move it up or down a grade.
 2. "contradictions": every place where two of the documents say different things about the same fact. This is the heart of the case. For each: "title", side "a" and side "b" as { "doc": id, "quote": words copied exactly from one of that document's passages above }, "conflict" (what exactly differs), and "ordinary_explanation" (the most mundane way both could be true or one could be mistaken: different dates, a rebuilt structure, a loose summary, a translation, a typo). Always give the ordinary explanation; leave it empty only if there is none.
-3. "finding": one or two sentences: what the documents do and do not show. "summary": 120 to 180 words of plain analytical prose. "case_against": the strongest case against the researcher's theory, 60 to 120 words, stated fairly. "open_questions": up to 5 things still unanswered, each naming the record that would answer it.
+3. "finding": one or two sentences: which parts of the theory the documents bear out, which they contradict and which they leave open. "summary": 120 to 180 words of plain analytical prose. "case_against": the strongest case against the theory, 60 to 120 words, stated fairly. "open_questions": up to 5 things still unanswered, each naming the record that would answer it.
+   "origin": 40 to 100 words on where the theory comes from, as far as these documents show: the earliest dated statement of it, who made it, and what set it off. If the documents do not show this, say so in one sentence.
+   "kernel": 30 to 80 words on the documented facts the theory grew out of: real events, programmes, admissions or errors that are on the record here. Empty if the documents establish none.
 4. "entities": 8 to 18 people, institutions, events, places, works, symbols or concepts in the case, each with a one-sentence "description" of its documented role.
    "links": connections between them, by entity name. "relation" is a short verb phrase ("commissioned", "published", "ruled against", "funded"). Each link gets a "grade" by the same scale and the "docs" that record it. A link that is only a resemblance, a coincidence of timing or a shared symbol is speculation.
 5. "places": every real location in the case with accurate "lat" and "lng", "date", "what_happened" there, and the "claims" it bears on (by position: "c1" is the first claim, "c2" the second). Use a specific site where the documents name one, otherwise the city.
@@ -499,7 +506,7 @@ export default async function (req: Request): Promise<Response> {
     const query = typeof body?.query === 'string' ? body.query.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
     const lens = LENSES.includes(body?.lens) ? body.lens : 'any';
     if (query.length < 3) {
-      return Response.json({ error: 'Describe what you want to investigate.' }, { status: 400 });
+      return Response.json({ error: 'Name the theory you want to test.' }, { status: 400 });
     }
     // Text the researcher pasted in: their own scans, transcripts or notes of a document.
     const pasted = (Array.isArray(body?.documents) ? body.documents : [])
@@ -512,7 +519,7 @@ export default async function (req: Request): Promise<Response> {
     const terms = (Array.isArray(plan?.key_terms) ? plan.key_terms : []).map((t: unknown) => text(t, 40)).filter(Boolean).slice(0, 8);
     const archiveQueries = (Array.isArray(plan?.archive_queries) ? plan.archive_queries : []).map(words).filter(Boolean);
     const footageTerms = words(plan?.footage_terms) || terms.slice(0, 3).join(' ');
-    const wantsFootage = plan?.wants_footage === true || lens === 'war' || lens === 'media';
+    const wantsFootage = plan?.wants_footage === true || lens === 'media';
 
     const [caseFor, caseAgainst, scans, webVideos, freeVideos] = await Promise.allSettled([
       ask(base44, gatherPrompt(question, query, lens, 'for'), DOCS_SCHEMA, true),
@@ -554,7 +561,7 @@ export default async function (req: Request): Promise<Response> {
     const weighed = await ask(base44, weighPrompt(question, query, lens, live, videos), CASE_SCHEMA, false);
     const investigation = assemble(weighed, live, videos);
     if (!investigation.claims.length) {
-      return Response.json({ error: 'The documents found could not be weighed into a case. Try a more specific question.' }, { status: 502 });
+      return Response.json({ error: 'The documents found could not be weighed into a case. Try stating the theory more specifically.' }, { status: 502 });
     }
 
     return Response.json({ investigation: { ...investigation, question } });

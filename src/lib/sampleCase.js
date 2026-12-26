@@ -1,12 +1,18 @@
 // A worked example, produced by running the investigate function over the real pages on
 // 26 Dec 2026: the grades and "wording confirmed" marks are the output of the rules, not hand-set.
+// When the app turned to conspiracy theories the query was reworded as the theory, and each
+// claim's role, the origin and the kernel were written by hand from the same documents. The
+// verdict and the "contradicted" marks are the output of the rules (see tests/).
 export const SAMPLE_CASE = {
   "id": "example",
-  "query": "Nashville Parthenon: built of wood and plaster, or fire-proof?",
+  "query": "The original Nashville Parthenon was a permanent, fire-proof building, and that history has been hidden",
   "lens": "history",
+  "verdict": "partly",
   "finding": "The documents agree that the 1897 Parthenon had brick walls and was described at the time as fire-proof, and that its plaster exterior decayed until the city rebuilt it in concrete. None of them records a fire, granite, or an attempt to hide the original.",
   "summary": "A guidebook printed for the 1897 Tennessee Centennial Exposition sets the Parthenon apart from the other main buildings: they were staff on a heavy frame, while the Parthenon had brick walls and a roof of steel and glass, and was called fire-proof to protect the art inside. The museum that runs the building today describes it as plaster, wood and brick, built to be temporary like the rest of the fair. These accounts differ in emphasis more than in fact. The museum's own history says the 1897 brick walls were kept and built into the concrete reconstruction of 1920 to 1931, and the state archive says brick was added to guard the artwork from fire. What decayed was the plaster coating and sculpture. The claim that the first building burned, and the claim that it was granite, appear in none of the documents.",
   "case_against": "The official account is not that the building burned. Every source here gives the same reason for the rebuild: the plaster exterior of a building meant to last six months was falling apart by 1915, and in 1920 the city chose to rebuild rather than demolish. Fire-proof and temporary are not opposites: a gallery holding borrowed paintings needed protection from fire for the length of the fair. The brick walls that made it fire-proof are described openly by the museum and the state archive, which is hard to square with a hidden history.",
+  "origin": "None of the documents found records where the theory was first stated. The versions of it that say the first building burned down, or that it was built of granite, appear in no dated source here, so they cannot be traced to an author or a year.",
+  "kernel": "A guidebook printed for the 1897 exposition says the Parthenon, unlike the other main buildings, had brick walls and a roof of steel and glass, and calls it fire-proof. The state archive and the museum that runs the building both confirm the brick.",
   "open_questions": [
     "Where does the account that the original burned down come from? A dated source making that statement would let it be tested.",
     "Which manual 'given to guests' mentions granite? The 1897 Official Guide and the Wayne Hand-Book are scanned online; neither passage found here says granite.",
@@ -110,8 +116,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c1",
       "text": "The 1897 Parthenon had brick walls.",
+      "role": "theory",
       "grade": "verified",
       "grade_note": "",
+      "contradicted": false,
       "reason": "A guidebook from the time, the state archive and the museum that runs the building all say so.",
       "supports": [
         "d1",
@@ -124,8 +132,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c2",
       "text": "In 1897 the Parthenon was described as fire-proof, to protect the art shown inside.",
+      "role": "theory",
       "grade": "verified",
       "grade_note": "",
+      "contradicted": false,
       "reason": "The Wayne Hand-Book calls it fire-proof in print, and the state archive independently says brick was added to keep fire from the artwork.",
       "supports": [
         "d1",
@@ -137,8 +147,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c3",
       "text": "The 1897 building was put up as a temporary exposition building, and its plaster exterior deteriorated.",
+      "role": "record",
       "grade": "verified",
       "grade_note": "",
+      "contradicted": false,
       "reason": "The museum and the state archive both describe temporary materials and plaster; the handbook carries a supplier's notice of plaster in use on the Parthenon.",
       "supports": [
         "d3",
@@ -151,8 +163,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c4",
       "text": "The city rebuilt the Parthenon in concrete from 1920 because the plaster had decayed, not because of a fire.",
+      "role": "record",
       "grade": "debated",
       "grade_note": "Moved down from Verified: only one independent source supports it.",
+      "contradicted": false,
       "reason": "The museum's history gives decay as the reason and dates the decision to 1920.",
       "supports": [
         "d3"
@@ -163,8 +177,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c5",
       "text": "Part of the 1897 structure still stands inside today's building.",
+      "role": "record",
       "grade": "debated",
       "grade_note": "Moved down from Verified: only one independent source supports it.",
+      "contradicted": false,
       "reason": "The museum states that the 1897 brick walls and some columns were kept and built into the reconstruction.",
       "supports": [
         "d3"
@@ -175,8 +191,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c6",
       "text": "Describing the 1897 Parthenon as a wood-and-plaster temporary building understates how solidly it was built.",
+      "role": "theory",
       "grade": "debated",
       "grade_note": "",
+      "contradicted": false,
       "reason": "The 1897 handbook singles it out as brick, steel and glass, unlike the staff-on-frame buildings around it; the museum's summary lists plaster and wood first and stresses that it was temporary.",
       "supports": [
         "d1",
@@ -190,8 +208,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c7",
       "text": "The original 1897 Parthenon burned down.",
+      "role": "theory",
       "grade": "speculation",
       "grade_note": "",
+      "contradicted": false,
       "reason": "No document found here says the building burned. The museum's account is that it was rebuilt because its plaster decayed.",
       "supports": [],
       "disputes": [
@@ -202,8 +222,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c8",
       "text": "The original was built of granite.",
+      "role": "theory",
       "grade": "speculation",
       "grade_note": "",
+      "contradicted": true,
       "reason": "No passage found here mentions granite in the Parthenon. The 1897 handbook says brick, steel and glass; the museum says plaster, wood and brick.",
       "supports": [],
       "disputes": [
@@ -215,8 +237,10 @@ export const SAMPLE_CASE = {
     {
       "id": "c9",
       "text": "The record of the original building has been deliberately changed or hidden.",
+      "role": "theory",
       "grade": "speculation",
       "grade_note": "",
+      "contradicted": true,
       "reason": "This is a claim about intent, and no document shows it. The differing descriptions are all public, including on the museum's own website and in the state archive.",
       "supports": [],
       "disputes": [
