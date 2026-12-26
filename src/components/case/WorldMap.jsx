@@ -5,7 +5,7 @@ import landShapes from "world-atlas/land-110m.json";
 import "leaflet/dist/leaflet.css";
 import { ArrowLeft } from "lucide-react";
 import GradeBadge from "./GradeBadge";
-import { gradeColor } from "@/lib/grades";
+import { GRADE_ORDER, gradeColor, gradeMeta } from "@/lib/grades";
 
 const TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
 const CREDIT =
@@ -87,20 +87,31 @@ export default function WorldMap({ record }) {
                   fillOpacity: 1,
                 }}
               >
-                <Tooltip direction="top" offset={[0, -8]}>{place.name}</Tooltip>
+                <Tooltip permanent direction="top" offset={[0, -8]}>{place.name}</Tooltip>
               </CircleMarker>
             );
           })}
         </MapContainer>
       </div>
+      {routes.length ? (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-muted-foreground lg:col-start-1">
+          <span>Lines between places:</span>
+          {GRADE_ORDER.map((grade) => (
+            <span key={grade} className="inline-flex items-center gap-1.5">
+              <svg width="28" height="6" aria-hidden="true"><line x1="0" y1="3" x2="28" y2="3" stroke={gradeColor(grade)} strokeWidth="3" strokeDasharray={DASH[grade]} /></svg>
+              {gradeMeta(grade).label}
+            </span>
+          ))}
+        </p>
+      ) : null}
 
-      <aside className="panel min-w-0 overflow-hidden">
+      <aside className="panel min-w-0 overflow-hidden lg:col-start-2 lg:row-start-1">
         {selected ? (
           <div className="p-4 sm:p-5">
             <button type="button" onClick={() => setSelectedId(null)} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-link">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All places
             </button>
-            <h2 className="mt-3 text-xl font-bold leading-tight">{selected.name}</h2>
+            <h2 className="mt-3 text-[22px] font-bold leading-tight">{selected.name}</h2>
             {selected.date ? <p className="text-[13.5px] text-muted-foreground">{selected.date}</p> : null}
             {selected.what_happened ? <p className="mt-2 text-[14.5px] text-muted-foreground">{selected.what_happened}</p> : null}
             <ul className="mt-4 divide-y divide-border border-t border-border">
@@ -126,7 +137,7 @@ export default function WorldMap({ record }) {
             </ul>
             {videos.some((video) => video.place === selected.id) ? (
               <p className="mt-3 text-[13.5px] text-muted-foreground">
-                {videos.filter((video) => video.place === selected.id).length} piece(s) of footage filmed here: see Footage.
+                Footage in this case was filmed here: see the Footage section.
               </p>
             ) : null}
           </div>

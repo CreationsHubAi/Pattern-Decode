@@ -17,7 +17,7 @@ export function caseTabs(record) {
     { key: "findings", label: "Findings", count: (record.claims || []).length },
     { key: "documents", label: "Documents", count: (record.documents || []).length },
     { key: "connections", label: "Connections", count: (record.links || []).length },
-    { key: "map", label: "World map", count: (record.places || []).length },
+    { key: "map", label: "World map", short: "Map", count: (record.places || []).length },
     { key: "footage", label: "Footage", count: (record.videos || []).length },
   ];
 }
@@ -37,7 +37,7 @@ export default function CaseView({ record, tab }) {
               </section>
             ) : null}
             {record.case_against ? (
-              <section className="panel p-4 sm:p-6">
+              <section id="case-against" className="panel scroll-mt-32 p-4 sm:p-6">
                 <h2 className="text-lg font-bold">The case against</h2>
                 <p className="mt-2 text-muted-foreground">{record.case_against}</p>
               </section>

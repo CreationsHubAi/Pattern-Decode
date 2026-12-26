@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import ConnectionWeb from "./ConnectionWeb";
 import GradeBadge from "./GradeBadge";
 import DocRef from "./DocRef";
-import { ENTITY_TYPES, entityColor, entityLabel } from "@/lib/caseModel";
+import { entityLabel } from "@/lib/caseModel";
 import { GRADE_ORDER, gradeColor, gradeCounts, gradeMeta, gradeTint } from "@/lib/grades";
 
 // The people, institutions, events and documents in the case, joined by what the sources record.
@@ -24,7 +24,6 @@ export default function Connections({ record }) {
   const visible = useMemo(() => links.filter((link) => !hidden.includes(link.grade)), [links, hidden]);
   const selected = entities.find((entity) => entity.id === selectedId) || null;
   const name = (id) => entities.find((entity) => entity.id === id)?.label || id;
-  const types = [...new Set(entities.map((entity) => entity.type))];
 
   if (entities.length < 2) {
     return <p className="panel p-5 text-muted-foreground">The documents did not name enough people or bodies to draw connections.</p>;
@@ -58,14 +57,6 @@ export default function Connections({ record }) {
           })}
         </div>
         <ConnectionWeb nodes={entities} edges={visible} selectedId={selectedId} onSelect={setSelectedId} />
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-          {types.map((type) => (
-            <span key={type} className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: entityColor(type) }} />
-              {(ENTITY_TYPES[type] || ENTITY_TYPES.concept).label}
-            </span>
-          ))}
-        </div>
       </div>
 
       <aside className="panel min-w-0 p-4 sm:p-5">
@@ -73,8 +64,8 @@ export default function Connections({ record }) {
           <>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="label-xs" style={{ color: entityColor(selected.type) }}>{entityLabel(selected.type)}</div>
-                <h2 className="mt-0.5 text-xl font-bold leading-tight">{selected.label}</h2>
+                <h2 className="text-[22px] font-bold leading-tight">{selected.label}</h2>
+                <p className="text-[13.5px] text-muted-foreground">{entityLabel(selected.type)}</p>
               </div>
               <button type="button" onClick={() => setSelectedId(null)} aria-label="Close" className="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                 <X className="h-4 w-4" />

@@ -15,7 +15,7 @@ export default function WebEdge({ edge, from, to, active, dimmed }) {
   const labelY = 0.25 * from.y + 0.5 * ctrlY + 0.25 * to.y;
 
   return (
-    <g style={{ opacity: dimmed ? 0.12 : active ? 1 : 0.7, transition: "opacity 240ms ease" }}>
+    <g style={{ opacity: dimmed ? 0.4 : active ? 1 : 0.7, transition: "opacity 240ms ease" }}>
       <path
         d={path}
         fill="none"

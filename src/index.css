@@ -37,13 +37,6 @@
     --sticker-foreground: 221 39% 11%;
     --link: 221 69% 46%;
 
-    --node-person: 350 60% 42%;
-    --node-work: 184 60% 28%;
-    --node-branding: 100 40% 32%;
-    --node-symbol: 39 100% 27%;
-    --node-institution: 221 69% 46%;
-    --node-concept: 266 46% 44%;
-    --node-event: 20 80% 38%;
 
     --grade-verified: 150 61% 28%;
     --grade-debated: 39 100% 27%;
@@ -86,6 +79,11 @@
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
+  }
+
+  /* On the navy bar the blue ring is too dark to see. */
+  header :focus-visible {
+    outline-color: hsl(var(--sticker));
   }
 
   h1, h2, h3 {
@@ -206,6 +204,7 @@
 }
 
 .leaflet-container .leaflet-bar a {
+  font: 500 20px/30px var(--font-body);
   background: hsl(var(--card));
   color: hsl(var(--foreground));
   border-bottom-color: hsl(var(--border));

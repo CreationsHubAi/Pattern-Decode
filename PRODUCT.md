@@ -48,8 +48,8 @@ page it came from, and the strongest case against the theory is always shown nex
 ## Brand Commitments
 
 - Name: PatternDecoder.
-- The owner rejected the current dark "reading room" look in full and has not chosen a
-  replacement. Treat it as an anti-reference.
+- The owner rejected the earlier dark "reading room" look in full; treat it as an anti-reference.
+- The owner chose the "Exhibit binder" look. It is recorded in `DESIGN.md`.
 
 ## Evidence on Hand
 

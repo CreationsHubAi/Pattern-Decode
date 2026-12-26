@@ -1,7 +1,7 @@
 import React from "react";
 import { DISCLAIMER, reportModel } from "@/lib/report";
 
-const cite = (refs) => (refs.length ? ` [${refs.join(", ")}]` : "");
+const cite = (refs) => (refs.length ? ` (${refs.length === 1 ? "Exhibit" : "Exhibits"} ${refs.join(", ")})` : "");
 
 // The printable report: hidden on screen, the only thing on the page when printing or saving as
 // PDF. It renders the same model as the Markdown export.
@@ -20,7 +20,7 @@ export default function ReportPrint({ record }) {
         <div className="label-xs">Finding</div>
         <p className="mt-2 font-heading text-[14pt] leading-snug">{m.finding}</p>
         {m.question ? <p className="mt-2 text-[9.5pt]">Question tested: {m.question}</p> : null}
-        <p className="mt-3 text-[9pt] italic">{DISCLAIMER}</p>
+        <p className="mt-3 text-[9pt]">{DISCLAIMER}</p>
       </section>
 
       {m.summary ? <p className="mt-5">{m.summary}</p> : null}
@@ -34,14 +34,14 @@ export default function ReportPrint({ record }) {
       {m.grades.map((group) => (
         <section key={group.label} className="mt-6">
           <h2 className="font-heading text-[16pt]">{group.label}</h2>
-          <p className="text-[9pt] italic">{group.blurb}</p>
+          <p className="text-[9pt] ">{group.blurb}</p>
           <ul className="mt-2 space-y-2.5">
             {group.claims.map((claim, index) => (
-              <li key={index} className="report-block border-l-2 pl-3">
+              <li key={index} className="report-block border-t pt-2">
                 <strong>{claim.text}</strong>{cite(claim.supports)}
                 {claim.reason ? <div>{claim.reason}</div> : null}
                 {claim.note ? <div className="text-[9pt]">{claim.note}</div> : null}
-                {claim.disputes.length ? <div className="text-[9pt]">Disputed by [{claim.disputes.join(", ")}]</div> : null}
+                {claim.disputes.length ? <div className="text-[9pt]">Against: {claim.disputes.length === 1 ? "Exhibit" : "Exhibits"} {claim.disputes.join(", ")}</div> : null}
                 {claim.wouldSettle ? <div className="text-[9pt]">Would settle it: {claim.wouldSettle}</div> : null}
               </li>
             ))}
@@ -56,9 +56,10 @@ export default function ReportPrint({ record }) {
             <div key={index} className="report-block mt-3 border-t pt-3">
               <div className="font-heading text-[13pt]">{item.title}</div>
               {[item.a, item.b].map((side, n) => (
-                <p key={n} className="mt-1.5 border-l-2 pl-3">
+                <p key={n} className="mt-2 border p-2">
+                  <strong className="block text-[8pt] uppercase tracking-wide">Exhibit {side.ref}</strong>
                   “{side.quote}”
-                  <span className="block text-[9pt]">{side.source} [{side.ref}]</span>
+                  <span className="block text-[9pt]">{side.source}</span>
                 </p>
               ))}
               {item.conflict ? <p className="mt-1.5"><strong>What differs:</strong> {item.conflict}</p> : null}
@@ -142,7 +143,7 @@ export default function ReportPrint({ record }) {
         </ol>
       </section>
 
-      <footer className="mt-8 border-t pt-3 text-[9pt] italic">{DISCLAIMER}</footer>
+      <footer className="mt-8 border-t pt-3 text-[9pt]">{DISCLAIMER}</footer>
     </article>
   );
 }

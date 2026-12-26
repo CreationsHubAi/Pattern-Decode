@@ -25,7 +25,7 @@ export default function WebNode({
     <g
       transform={`translate(${x} ${y})`}
       className="cursor-grab active:cursor-grabbing"
-      style={{ opacity: dimmed ? 0.2 : 1, transition: "opacity 240ms ease" }}
+      style={{ opacity: dimmed ? 0.55 : 1, transition: "opacity 240ms ease" }}
       onPointerDown={(event) => onPointerDown(node.id, event)}
       onClick={(event) => {
         event.stopPropagation();
@@ -51,7 +51,7 @@ export default function WebNode({
           fontSize: 12,
           fontWeight: 500,
           fill: "hsl(var(--foreground))",
-          opacity: selected || !dimmed ? 1 : 0.4,
+          
           paintOrder: "stroke",
           stroke: "hsl(var(--card))",
           strokeWidth: 3,

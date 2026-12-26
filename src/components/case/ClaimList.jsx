@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import GradeBadge from "./GradeBadge";
 import Exhibit from "./Exhibit";
 import { bestPassage } from "@/lib/caseModel";
@@ -13,6 +14,11 @@ export default function ClaimList({ record }) {
   const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState(claims[0]?.id || null);
   const detail = useRef(null);
+  const list = useRef(null);
+  const scrollTo = (ref) => ref.current?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
 
   useEffect(() => {
     setFilter("all");
@@ -27,7 +33,7 @@ export default function ClaimList({ record }) {
   const choose = (id) => {
     setSelectedId(id);
     if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() => detail.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      requestAnimationFrame(() => scrollTo(detail));
     }
   };
 
@@ -37,7 +43,7 @@ export default function ClaimList({ record }) {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section aria-label="Claims" className="panel overflow-hidden">
+      <section ref={list} aria-label="Claims" className="panel scroll-mt-28 overflow-hidden">
         <div role="tablist" aria-label="Filter claims by grade" className="flex gap-1 overflow-x-auto border-b border-border bg-secondary p-2">
           {[{ key: "all", label: "All", count: claims.length }, ...GRADE_ORDER.map((key) => ({ key, label: gradeMeta(key).label, count: counts[key] }))].map((item) => (
             <button
@@ -99,7 +105,10 @@ export default function ClaimList({ record }) {
       </section>
 
       {selected ? (
-        <section ref={detail} aria-live="polite" className="panel scroll-mt-28 p-4 sm:p-6">
+        <section ref={detail} aria-live="polite" className="panel scroll-mt-28 p-4 sm:p-6 lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto">
+          <button type="button" onClick={() => scrollTo(list)} className="mb-3 inline-flex items-center gap-1 text-[13.5px] font-semibold text-link lg:hidden">
+            <ArrowUp className="h-4 w-4" aria-hidden="true" /> Back to the claims
+          </button>
           <GradeBadge grade={selected.grade} />
           <h2 className="mt-2.5 text-[22px] font-bold leading-tight tracking-tight">{selected.text}</h2>
           <p className="mt-2 max-w-[70ch] text-muted-foreground">

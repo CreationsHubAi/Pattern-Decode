@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, ExternalLink, TriangleAlert } from "lucide-react";
+import { Check, ExternalLink, FileText, TriangleAlert } from "lucide-react";
 import { checkLabel, docKind, docNumber, docOrigin, shortQuote } from "@/lib/caseModel";
 
 // One quoted source, labelled like a court exhibit. Yellow sticker for evidence that backs a
@@ -22,7 +22,7 @@ export default function Exhibit({ doc, quote, check, against = false, label }) {
         <span>{[doc.author, docKind(doc), docOrigin(doc)].filter(Boolean).join(" · ")}</span>
         {quote ? (
           <span className={`mt-1 inline-flex items-center gap-1.5 font-semibold ${confirmed ? "" : "text-muted-foreground"}`} style={confirmed ? { color: "hsl(var(--grade-verified))" } : undefined}>
-            {confirmed ? <Check className="h-4 w-4" aria-hidden="true" /> : <TriangleAlert className="h-4 w-4" aria-hidden="true" />}
+            {confirmed ? <Check className="h-4 w-4" aria-hidden="true" /> : doc.origin === "upload" ? <FileText className="h-4 w-4" aria-hidden="true" /> : <TriangleAlert className="h-4 w-4" aria-hidden="true" />}
             {checkLabel(check, doc)}
           </span>
         ) : null}

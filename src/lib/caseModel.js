@@ -32,17 +32,18 @@ export const DOC_KINDS = {
 };
 
 export const ENTITY_TYPES = {
-  person: { label: "Person", token: "--node-person" },
-  institution: { label: "Institution", token: "--node-institution" },
-  event: { label: "Event", token: "--node-event" },
-  place: { label: "Place", token: "--node-branding" },
-  work: { label: "Document or work", token: "--node-work" },
-  symbol: { label: "Symbol", token: "--node-symbol" },
-  concept: { label: "Idea", token: "--node-concept" },
+  person: { label: "Person" },
+  institution: { label: "Institution" },
+  event: { label: "Event" },
+  place: { label: "Place" },
+  work: { label: "Document or work" },
+  symbol: { label: "Symbol" },
+  concept: { label: "Idea" },
 };
 
-export function entityColor(type) {
-  return `hsl(var(${(ENTITY_TYPES[type] || ENTITY_TYPES.concept).token}))`;
+// Names are drawn in one ink: colour on the web belongs to the grades of the links.
+export function entityColor() {
+  return "hsl(var(--primary))";
 }
 
 export function entityLabel(type) {

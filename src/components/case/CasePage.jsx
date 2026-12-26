@@ -37,7 +37,7 @@ export default function CasePage({ status, record, badge, actions, note, top, mi
     <div className="min-h-screen">
       <div className="print:hidden">
         <SiteHeader newLabel={newLabel}>
-          <nav role="tablist" aria-label="Sections of this case" className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+          <nav role="tablist" aria-label="Sections of this case" className="flex w-full min-w-0 justify-between gap-0.5 sm:w-auto sm:justify-start sm:gap-1">
             {caseTabs(record).map((item) => {
               const on = tab === item.key;
               return (
@@ -47,11 +47,12 @@ export default function CasePage({ status, record, badge, actions, note, top, mi
                   role="tab"
                   aria-selected={on}
                   onClick={() => setTab(item.key)}
-                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-y-[3px] border-transparent px-3 py-2.5 text-[15px] transition-colors ${
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-y-[3px] border-transparent px-1.5 py-2.5 text-[14px] transition-colors sm:px-3 sm:text-[15px] ${
                     on ? "border-b-sticker font-semibold text-white" : "text-primary-foreground/75 hover:text-white"
                   }`}
                 >
-                  {item.label} <span className="text-[12.5px] tabular-nums opacity-70">{item.count}</span>
+                  {item.short ? <><span className="sm:hidden">{item.short}</span><span className="hidden sm:inline">{item.label}</span></> : item.label}{" "}
+                  <span className="hidden text-[12.5px] tabular-nums opacity-70 min-[420px]:inline">{item.count}</span>
                 </button>
               );
             })}
@@ -68,12 +69,27 @@ export default function CasePage({ status, record, badge, actions, note, top, mi
                 <span>
                   {[
                     LENS_LABEL[record.lens] || LENS_LABEL.any,
-                    `${(record.documents || []).length} documents`,
+                    `${(record.documents || []).length} ${(record.documents || []).length === 1 ? "document" : "documents"}`,
                     (record.followups || []).length ? `${record.followups.length} follow-up ${record.followups.length === 1 ? "search" : "searches"}` : null,
                     record.created_date ? format(new Date(record.created_date), "d MMM yyyy") : null,
                   ].filter(Boolean).join(" · ")}
                 </span>
               </p>
+              {record.case_against ? (
+                <p className="mt-2 text-[14.5px]">
+                  <a
+                    href="#case-against"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setTab("findings");
+                      requestAnimationFrame(() => document.getElementById("case-against")?.scrollIntoView({ block: "start" }));
+                    }}
+                    className="font-semibold text-link underline underline-offset-2"
+                  >
+                    Read the case against
+                  </a>
+                </p>
+              ) : null}
               {note ? <p className="mt-2 max-w-[75ch] text-[13.5px] text-muted-foreground">{note}</p> : null}
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
@@ -84,7 +100,7 @@ export default function CasePage({ status, record, badge, actions, note, top, mi
         </div>
 
         <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 lg:px-6">
-          {top}
+          {tab === "findings" ? top : null}
           <CaseView record={record} tab={tab} />
         </main>
       </div>

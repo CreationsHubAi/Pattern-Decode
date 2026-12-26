@@ -1,5 +1,5 @@
 import React from "react";
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { checkLabel, docKind, docNumber, docOrigin } from "@/lib/caseModel";
 
 export default function DocumentList({ record }) {
@@ -8,7 +8,7 @@ export default function DocumentList({ record }) {
     <section className="panel overflow-hidden">
       <div className="flex items-baseline justify-between gap-4 border-b border-border bg-secondary px-4 py-3 sm:px-6">
         <h2 className="text-lg font-bold">Sources</h2>
-        <span className="label-xs text-muted-foreground">{docs.length} documents</span>
+        <span className="label-xs text-muted-foreground">{docs.length} {docs.length === 1 ? "document" : "documents"}</span>
       </div>
       <ol className="divide-y divide-border">
         {docs.map((doc) => (
@@ -38,8 +38,9 @@ export default function DocumentList({ record }) {
                 </div>
               ) : null}
               {doc.passages?.length ? (
-                <details className="mt-2">
-                  <summary className="cursor-pointer text-[13.5px] font-semibold text-link">
+                <details className="group mt-2">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 text-[13.5px] font-semibold text-link [&::-webkit-details-marker]:hidden">
+                    <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
                     {doc.passages.length} {doc.passages.length === 1 ? "passage" : "passages"}
                   </summary>
                   <ul className="mt-3 grid gap-3">
