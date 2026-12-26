@@ -1,0 +1,61 @@
+{
+  "name": "Topic",
+  "type": "object",
+  "properties": {
+    "slug": { "type": "string", "description": "Address of the topic: /t/<slug>" },
+    "title": { "type": "string", "description": "The theory, in the words of the person who first asked" },
+    "question": { "type": "string", "description": "The neutral question the sources are tested against" },
+    "lens": { "type": "string" },
+    "status": { "type": "string", "description": "building, ready or failed" },
+    "started_by_id": { "type": "string" },
+    "started_by_name": { "type": "string" },
+    "plan": { "type": "object", "additionalProperties": true, "description": "Search terms worked out at the start" },
+    "draft_for": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_against": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_archive": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_videos": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "summary": { "type": "string" },
+    "where_it_stands": { "type": "string", "description": "What the sources bear out, contradict and leave open, today" },
+    "origin": { "type": "string" },
+    "kernel": { "type": "string" },
+    "other_side": { "type": "string", "description": "The strongest case against the theory" },
+    "open_questions": { "type": "array", "items": { "type": "string" } },
+    "leads": { "type": "array", "items": { "type": "string" } },
+    "sources": {
+      "type": "array",
+      "description": "id, title, author, date, kind, origin (web, archive, contributed), url, file, image, status, passages [{text, locator, check}], contributed_by",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "claims": {
+      "type": "array",
+      "description": "id, text, role (theory, record), inferred, standing (established, conflicted, rejected, lead), note, reason, supports, disputes, would_settle",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "comparisons": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "entities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "links": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "events": { "type": "array", "description": "Dated events for the timeline", "items": { "type": "object", "additionalProperties": true } },
+    "places": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "routes": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "videos": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "counts": { "type": "object", "additionalProperties": true, "description": "Claims by standing" },
+    "contributions": {
+      "type": "array",
+      "description": "Who added what: id, by_id, by_name, date, kind, ref, note",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "video_pack": { "type": "object", "additionalProperties": true },
+    "revision": { "type": "number", "description": "Goes up each time the sources change" }
+  },
+  "required": ["slug", "title"],
+  // Topics are shared: anyone can read them. They are only ever written by the backend functions
+  // (investigate, contribute, videoPack), which check each change before saving it.
+  "rls": {
+    "read": {},
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -1,27 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, GRADES, LENSES, LENS_TEXT,
-  assemble, excerpts, hostOf, htmlToText, mergeDocuments, normalize, quoteFound, safeUrl, text, videoRef,
-} from '../../shared/investigation.ts';
+  CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, LENSES, LENS_TEXT,
+  assemble, excerpts, hostOf, htmlToText, mergeDocuments, slugify, text,
+} from '../../shared/topic.ts';
+import {
+  RULES, ask, checkDocument, checkVideo, commonsImages, commonsVideos, get, inBatches, isGraphic, readText, rows, signedIn, words,
+} from '../../shared/fetch.ts';
 
-// One conspiracy theory, tested in four steps:
-//   1. plan      turn the theory as the researcher worded it into a neutral question and search terms
-//   2. gather    three web searches (the case for, the case against, footage) plus scanned
-//                originals from the Internet Archive and any text the researcher pasted in
-//   3. check     open every page and confirm the quoted wording is really on it
-//   4. weigh     split the theory into its claims, compare the documents, grade each claim
-// The grading rules and the verdict on the theory live in base44/shared/investigation.ts.
-
-const AGENT = { 'User-Agent': 'PatternDecoder/3.0 (document research tool)' };
-
-const RULES = `HOUSE RULES (they apply to everything you return):
-- Real, checkable sources only. Never invent a document, a quotation, a person, a date or a web address. If you cannot find something, leave it out.
-- A quotation is the source's exact words, copied character for character. Never paraphrase inside a quotation.
-- The job is to TEST the conspiracy theory, not to confirm it and not to debunk it. Some conspiracy theories turned out to be true and are now on the record; many are false; most are a mix. Look as hard for the evidence against it as for the evidence for it, and let the documents decide.
-- An official account is a source like any other: it is weighed on the documents, not taken on trust. The same goes for the theory's proponents. Never mock the theory or the people who hold it.
-- Wrongdoing belongs to the specific people, governments, companies, organisations and decisions that the record names. Never attribute it to an ethnic, religious or national group as a whole, and never treat membership of such a group as evidence of anything. If the researcher's wording does that, investigate where that claim comes from and what the record shows, and say so plainly.
-- For a living or historical person: only what is on the record (their acts, statements, rulings against them). An allegation is reported as an allegation, with who makes it. Never state that someone committed a crime unless a court or official inquiry found it.
-- Sober, plain language. No sensational wording.`;
+// One topic, built in steps the page calls one after another so the reader can watch it grow:
+//   start    turn the theory into a neutral question and search terms; reuse the topic if it exists
+//   gather   five searches run side by side: the case for, the case against, scanned originals
+//            from the Internet Archive, footage, and photographs
+//   check    open every page and keep only the quotations that are really on it
+//   weigh    split the theory into its claims, compare the sources, set each claim's standing
+// Each step saves to the Topic record, so the sources weighed are the ones the server checked.
+// The standing rules live in base44/shared/topic.ts.
 
 const DOCS_SCHEMA = {
   type: 'object',
@@ -60,6 +53,8 @@ const PLAN_SCHEMA = {
     archive_queries: { type: 'array', items: { type: 'string' } },
     footage_terms: { type: 'string' },
     wants_footage: { type: 'boolean' },
+    image_terms: { type: 'string' },
+    same_as: { type: 'string' },
   },
   required: ['question', 'key_terms'],
 };
@@ -90,12 +85,13 @@ const ref = { type: 'array', items: { type: 'string' } };
 const CASE_SCHEMA = {
   type: 'object',
   properties: {
-    finding: { type: 'string' },
+    where_it_stands: { type: 'string' },
     summary: { type: 'string' },
-    case_against: { type: 'string' },
+    other_side: { type: 'string' },
     origin: { type: 'string' },
     kernel: { type: 'string' },
     open_questions: ref,
+    leads: ref,
     claims: {
       type: 'array',
       items: {
@@ -103,16 +99,16 @@ const CASE_SCHEMA = {
         properties: {
           text: { type: 'string' },
           role: { type: 'string', enum: CLAIM_ROLES },
-          grade: { type: 'string', enum: GRADES },
+          inferred: { type: 'boolean' },
           reason: { type: 'string' },
           supports: ref,
           disputes: ref,
           would_settle: { type: 'string' },
         },
-        required: ['text', 'role', 'grade', 'reason'],
+        required: ['text', 'role', 'inferred', 'reason'],
       },
     },
-    contradictions: {
+    comparisons: {
       type: 'array',
       items: {
         type: 'object',
@@ -134,6 +130,7 @@ const CASE_SCHEMA = {
           name: { type: 'string' },
           type: { type: 'string', enum: ENTITY_TYPES },
           description: { type: 'string' },
+          meaning: { type: 'string' },
         },
         required: ['name', 'type'],
       },
@@ -147,10 +144,24 @@ const CASE_SCHEMA = {
           target: { type: 'string' },
           relation: { type: 'string' },
           note: { type: 'string' },
-          grade: { type: 'string', enum: GRADES },
           docs: ref,
         },
-        required: ['source', 'target', 'relation', 'grade'],
+        required: ['source', 'target', 'relation'],
+      },
+    },
+    events: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          date: { type: 'string' },
+          title: { type: 'string' },
+          description: { type: 'string' },
+          docs: ref,
+          claims: ref,
+          entities: ref,
+        },
+        required: ['date', 'title'],
       },
     },
     places: {
@@ -176,7 +187,6 @@ const CASE_SCHEMA = {
           from: { type: 'string' },
           to: { type: 'string' },
           label: { type: 'string' },
-          grade: { type: 'string', enum: GRADES },
           docs: ref,
         },
         required: ['from', 'to', 'label'],
@@ -199,10 +209,10 @@ const CASE_SCHEMA = {
       },
     },
   },
-  required: ['finding', 'summary', 'case_against', 'claims'],
+  required: ['where_it_stands', 'summary', 'other_side', 'claims'],
 };
 
-function planPrompt(query: string, lens: string) {
+function planPrompt(query: string, lens: string, existing: any[]) {
   return `A researcher typed this conspiracy theory, or a suspicion that amounts to one, into a tool that tests such theories against documents: "${query}"
 Field: ${LENS_TEXT[lens]}.
 
@@ -211,7 +221,12 @@ Prepare the search. Return:
 - "key_terms": 4 to 8 single words or short names that would appear in a document about this (names, places, materials, years). No generic words.
 - "archive_queries": 1 to 3 short keyword searches (2 to 4 words each, no punctuation) for finding scanned books, guidebooks, reports or pamphlets about the subject in a library catalogue. Empty if old printed sources would not help.
 - "footage_terms": 2 to 4 words for finding video of the subject.
-- "wants_footage": true if video evidence matters here (events that were filmed: wars, protests, disasters, speeches, hearings).`;
+- "wants_footage": true if video evidence matters here (events that were filmed: wars, protests, disasters, speeches, hearings).
+- "image_terms": 2 to 4 words for finding photographs of the people, places, objects or documents involved.
+- "same_as": if one of the topics below is about the SAME theory (the same subject and the same claim, however it is worded), its id; otherwise an empty string. A related but different theory is not the same.
+
+EXISTING TOPICS:
+${JSON.stringify(existing)}`;
 }
 
 function gatherPrompt(question: string, query: string, lens: string, side: 'for' | 'against') {
@@ -257,7 +272,7 @@ function weighPrompt(question: string, query: string, lens: string, docs: any[],
     author: d.author,
     date: d.date,
     kind: d.kind,
-    from: d.origin === 'archive' ? 'scanned original, Internet Archive' : d.origin === 'upload' ? "researcher's own document (origin unchecked)" : hostOf(d.url),
+    from: d.origin === 'archive' ? 'scanned original, Internet Archive' : hostOf(d.url),
     page: d.status === 'ok' ? 'opened' : 'could not be opened',
     passages: d.passages.map((p: any) => `${p.text}${p.check === 'found' ? ' [wording confirmed]' : ''}`),
   }));
@@ -278,22 +293,20 @@ ${JSON.stringify(reel)}
 Return:
 1. "claims": 6 to 12 separate claims. First break the theory into the 3 to 7 claims it actually makes, from the checkable facts it starts from to the hidden plan, motive or cover-up it ends with; then add the main claims of the established account. Split compound claims: one fact per claim. Include the claims the researcher's wording assumes, even if the documents do not bear them out. For each:
    - "role": theory (a claim the conspiracy theory makes) or record (a claim of the established account, or a background fact both sides accept).
-   - "grade":
-       verified     the documents establish it: at least two independent sources, at least one of them an original record, official finding, court ruling or direct documentation, and no serious source disputes it.
-       debated      credible sources support it, but it is contested, rests on a single source, or the sources disagree.
-       speculation  an inference, or a claim no document here supports. Motive, intent, cover-up and "who benefits" are speculation unless a document states them.
-     When in doubt, choose the lower grade.
-   - "reason": one or two sentences saying why it gets that grade.
-   - "supports": ids of the documents that back it. "disputes": ids of the documents that cut against it.
-   - "would_settle": the specific record that would move it up or down a grade.
-2. "contradictions": every place where two of the documents say different things about the same fact. This is the heart of the case. For each: "title", side "a" and side "b" as { "doc": id, "quote": words copied exactly from one of that document's passages above }, "conflict" (what exactly differs), and "ordinary_explanation" (the most mundane way both could be true or one could be mistaken: different dates, a rebuilt structure, a loose summary, a translation, a typo). Always give the ordinary explanation; leave it empty only if there is none.
-3. "finding": one or two sentences: which parts of the theory the documents bear out, which they contradict and which they leave open. "summary": 120 to 180 words of plain analytical prose. "case_against": the strongest case against the theory, 60 to 120 words, stated fairly. "open_questions": up to 5 things still unanswered, each naming the record that would answer it.
+   - "inferred": true if the claim is an inference that no document here states outright. Motive, intent, cover-up and "who benefits" are inferences unless a document states them. false if at least one document states it.
+   - "reason": one or two sentences on what the documents say about it.
+   - "supports": ids of the documents that state or directly back it. "disputes": ids of the documents that cut against it. Leave both empty rather than stretch a document.
+   - "would_settle": the specific record that would settle it one way or the other.
+   Do not give a claim a grade or a verdict: where each claim stands is worked out afterwards from the documents you list.
+2. "comparisons": every place where two of the documents say different things about the same fact. This is the heart of the case. For each: "title", side "a" and side "b" as { "doc": id, "quote": words copied exactly from one of that document's passages above }, "conflict" (what exactly differs), and "ordinary_explanation" (the most mundane way both could be true or one could be mistaken: different dates, a rebuilt structure, a loose summary, a translation, a typo). Always give the ordinary explanation; leave it empty only if there is none.
+3. "where_it_stands": two or three sentences on which parts of the theory the documents bear out, which they contradict and which they leave open. This is where things stand today, not a final verdict: write it so the reader wants to keep looking. "summary": 120 to 180 words of plain analytical prose. "other_side": the strongest case against the theory, 60 to 120 words, stated fairly. "open_questions": up to 5 things still unanswered, each naming the record that would answer it. "leads": up to 5 concrete next steps for someone researching this: an archive to request, a named file, a person's testimony, a document series to read.
    "origin": 40 to 100 words on where the theory comes from, as far as these documents show: the earliest dated statement of it, who made it, and what set it off. If the documents do not show this, say so in one sentence.
    "kernel": 30 to 80 words on the documented facts the theory grew out of: real events, programmes, admissions or errors that are on the record here. Empty if the documents establish none.
-4. "entities": 8 to 18 people, institutions, events, places, works, symbols or concepts in the case, each with a one-sentence "description" of its documented role.
-   "links": connections between them, by entity name. "relation" is a short verb phrase ("commissioned", "published", "ruled against", "funded"). Each link gets a "grade" by the same scale and the "docs" that record it. A link that is only a resemblance, a coincidence of timing or a shared symbol is speculation.
+4. "entities": 8 to 18 people, institutions, events, places, works, symbols or concepts in the case, each with a one-sentence "description" of its documented role. For a symbol, emblem, number or name whose meaning matters to the theory, also give "meaning": what the documents say it means and who says so.
+   "links": connections between them, by entity name. "relation" is a short verb phrase ("commissioned", "published", "ruled against", "funded"). Each link lists the "docs" that record it. A link that is only a resemblance, a coincidence of timing or a shared symbol has no docs.
+   "events": 6 to 20 dated events for a timeline, in order: what happened, what was published, what was admitted or ruled. Each has "date" (YYYY-MM-DD, YYYY-MM or YYYY, as exact as the documents give), "title" (under 12 words), "description" (one or two sentences), the "docs" that record it, the "claims" it bears on (by position: "c1" is the first claim), and the "entities" involved (by name).
 5. "places": every real location in the case with accurate "lat" and "lng", "date", "what_happened" there, and the "claims" it bears on (by position: "c1" is the first claim, "c2" the second). Use a specific site where the documents name one, otherwise the city.
-   "routes": geographic connections between two of those places (by name) that the documents record: something shipped, copied, funded, ordered or moved from one to the other, with a "label", a "grade" and "docs".
+   "routes": geographic connections between two of those places (by name) that the documents record: something shipped, copied, funded, ordered or moved from one to the other, with a "label" and "docs".
 6. "footage": for each video id: "relevant" (false if it is not about this case), "shows", the "place" it was filmed (one of the place names above), "graphic", and "verification":
        verified    an identified organisation has confirmed where and when it was filmed; name it in "verified_by".
        reported    published by a news organisation or official body, without independent confirmation of the footage itself.
@@ -302,49 +315,6 @@ Return:
 ${RULES}
 
 Return only the JSON object.`;
-}
-
-async function get(url: string, ms: number, headers: Record<string, string> = {}) {
-  return await fetch(url, { headers: { ...AGENT, ...headers }, redirect: 'follow', signal: AbortSignal.timeout(ms) });
-}
-
-// Reads at most `limit` bytes of a response, so a huge scan cannot exhaust memory.
-async function readText(response: Response, limit: number) {
-  const reader = response.body?.getReader();
-  if (!reader) return '';
-  const decoder = new TextDecoder();
-  let out = '';
-  let size = 0;
-  while (size < limit) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    out += decoder.decode(value, { stream: true });
-  }
-  await reader.cancel().catch(() => {});
-  return out;
-}
-
-async function inBatches<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = [];
-  for (let i = 0; i < items.length; i += size) {
-    const settled = await Promise.allSettled(items.slice(i, i + size).map(work));
-    for (const result of settled) if (result.status === 'fulfilled') out.push(result.value);
-  }
-  return out;
-}
-
-async function ask(base44: any, prompt: string, schema: any, web: boolean) {
-  const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt,
-    add_context_from_internet: web,
-    response_json_schema: schema,
-  });
-  return typeof result === 'string' ? JSON.parse(result) : result;
-}
-
-function words(value: unknown) {
-  return text(value, 80).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // Scanned books, guidebooks and reports from the Internet Archive, quoted from the scan itself.
@@ -380,192 +350,146 @@ async function archiveDocuments(queries: string[], terms: string[]) {
   return docs.filter(Boolean);
 }
 
-// Opens each web page and keeps only the quotations that are really on it.
-async function checkDocument(doc: any) {
-  if (doc.origin !== 'web') return;
-  try {
-    const response = await get(doc.url, 9000, { Accept: 'text/html,application/xhtml+xml,text/plain' });
-    if (response.status === 404 || response.status === 410) {
-      doc.status = 'dead';
-      return;
-    }
-    const type = (response.headers.get('content-type') || '').toLowerCase();
-    if (!response.ok || !/text\/(html|plain)|xhtml/.test(type)) {
-      doc.status = response.ok ? 'ok' : 'blocked';
-      return;
-    }
-    const page = htmlToText(await readText(response, 1_500_000));
-    // A page that renders in the browser arrives almost empty: nothing to check against.
-    if (normalize(page).length < 600) {
-      doc.status = 'blocked';
-      return;
-    }
-    doc.status = 'ok';
-    doc.passages = doc.passages
-      .map((p: any) => ({ ...p, check: quoteFound(p.text, page) ? 'found' : 'not_found' }))
-      .filter((p: any) => p.check === 'found');
-  } catch {
-    doc.status = 'blocked';
-  }
+
+const PARTS = ['for', 'against', 'archive', 'footage', 'images'];
+const DRAFTS = { draft_for: [], draft_against: [], draft_archive: [], draft_videos: [], draft_images: [] };
+
+const fail = (error: string, status: number) => Response.json({ error }, { status });
+
+// What the page shows while a search is still running: titles and where they come from.
+function preview(items: any[]) {
+  return items.slice(0, 12).map((item) => ({
+    title: text(item?.title, 120),
+    from: item?.origin === 'archive' ? 'Internet Archive' : item?.origin === 'commons' ? 'Wikimedia Commons' : hostOf(String(item?.url || '')),
+    thumb: text(item?.thumb, 700),
+  })).filter((item) => item.title);
 }
 
-const GRAPHIC = /\b(killed|kills|dead|death|deaths|bodies|body|massacre|corpse|wounded|bloody|execution|airstrike|air strike|bombing|shot)\b/i;
+async function start(base44: any, user: any, body: any) {
+  const query = typeof body?.query === 'string' ? body.query.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+  const lens = LENSES.includes(body?.lens) ? body.lens : 'any';
+  if (query.length < 3) return fail('Name the theory you want to look into.', 400);
 
-async function checkVideo(raw: any) {
-  const url = safeUrl(raw?.url);
-  if (!url) return null;
-  const { provider, id } = videoRef(url);
-  const base = {
-    url,
-    provider,
-    title: text(raw.title, 200),
-    publisher: text(raw.publisher, 120),
-    date: text(raw.date, 40),
-    shows: text(raw.shows, 400),
-    embed: '',
-    file: '',
-    thumb: '',
-    license: '',
-    graphic: Boolean(raw.graphic),
-  };
-  try {
-    if (provider === 'youtube') {
-      if (!id) return null;
-      const response = await get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, 8000);
-      if (!response.ok) return null;
-      const meta = await response.json();
-      return {
-        ...base,
-        url: `https://www.youtube.com/watch?v=${id}`,
-        title: text(meta.title, 200) || base.title,
-        publisher: text(meta.author_name, 120) || base.publisher,
-        embed: `https://www.youtube-nocookie.com/embed/${id}`,
-        thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-      };
-    }
-    if (provider === 'archive') {
-      if (!id) return null;
-      const response = await get(`https://archive.org/metadata/${id}/metadata`, 8000);
-      const meta = response.ok ? (await response.json())?.result : null;
-      if (meta?.mediatype !== 'movies') return null;
-      return {
-        ...base,
-        title: text(meta.title, 200) || base.title,
-        publisher: text(Array.isArray(meta.creator) ? meta.creator[0] : meta.creator, 120) || base.publisher,
-        date: text(meta.date, 40) || base.date,
-        embed: `https://archive.org/embed/${id}`,
-        thumb: `https://archive.org/services/img/${id}`,
-      };
-    }
-    if (provider === 'commons') return id ? base : null;
-    const response = await get(url, 8000, { Accept: 'text/html' });
-    return response.status === 404 || response.status === 410 ? null : base;
-  } catch {
-    return provider === 'link' ? base : null;
-  }
+  const topics = base44.asServiceRole.entities.Topic;
+  const known = rows(await topics.filter({ status: 'ready' }, '-updated_date', 150));
+  const plan = await ask(base44, planPrompt(query, lens, known.map((t: any) => ({ id: t.id, title: t.title, question: t.question }))), PLAN_SCHEMA, false);
+  const same = known.find((t: any) => t.id === String(plan?.same_as || ''));
+  if (same) return Response.json({ existing: true, topic: { id: same.id, slug: same.slug, title: same.title } });
+
+  const question = text(plan?.question, 300) || query;
+  const terms = (Array.isArray(plan?.key_terms) ? plan.key_terms : []).map((t: unknown) => text(t, 40)).filter(Boolean).slice(0, 8);
+  const topic = await topics.create({
+    slug: `${slugify(query)}-${crypto.randomUUID().slice(0, 5)}`,
+    title: query,
+    question,
+    lens,
+    status: 'building',
+    started_by_id: user.id,
+    started_by_name: text(user.full_name || 'A researcher', 80),
+    plan: {
+      terms,
+      archive_queries: (Array.isArray(plan?.archive_queries) ? plan.archive_queries : []).map(words).filter(Boolean).slice(0, 3),
+      footage_terms: words(plan?.footage_terms) || terms.slice(0, 3).join(' '),
+      image_terms: words(plan?.image_terms) || terms.slice(0, 3).join(' '),
+      wants_footage: plan?.wants_footage === true || lens === 'media',
+    },
+    ...DRAFTS,
+    revision: 0,
+  });
+  return Response.json({ existing: false, topic: { id: topic.id, slug: topic.slug, title: query, question, terms } });
 }
 
-// Freely licensed video from Wikimedia Commons, playable in the page.
-async function commonsVideos(terms: string) {
-  const query = words(terms);
-  if (!query) return [];
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=5&gsrsearch=${encodeURIComponent(`${query} filetype:video`)}&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=DateTimeOriginal|Artist|ImageDescription|LicenseShortName`;
-  const response = await get(url, 9000);
-  if (!response.ok) return [];
-  const pages = Object.values((await response.json())?.query?.pages || {}) as any[];
-  return pages
-    .map((page) => {
-      const info = page?.imageinfo?.[0];
-      const meta = info?.extmetadata || {};
-      const plain = (value: unknown) => text(htmlToText(String(value || '')), 300);
-      if (!info?.url || !info?.descriptionurl) return null;
-      return {
-        url: info.descriptionurl,
-        provider: 'commons',
-        title: text(String(page.title || '').replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' '), 200),
-        publisher: plain(meta.Artist?.value).slice(0, 120),
-        date: plain(meta.DateTimeOriginal?.value).slice(0, 40),
-        shows: plain(meta.ImageDescription?.value),
-        embed: '',
-        file: info.url,
-        thumb: info.thumburl || '',
-        license: plain(meta.LicenseShortName?.value).slice(0, 40),
-        graphic: false,
-      };
-    })
-    .filter(Boolean);
+async function gather(base44: any, topic: any, part: string) {
+  const topics = base44.asServiceRole.entities.Topic;
+  const { title: query, question, lens, plan } = topic;
+  if (part === 'for' || part === 'against') {
+    const found = await ask(base44, gatherPrompt(question, query, lens, part), DOCS_SCHEMA, true);
+    const documents = (Array.isArray(found?.documents) ? found.documents : []).slice(0, 10);
+    await topics.update(topic.id, { [`draft_${part}`]: documents });
+    return Response.json({ part, found: preview(documents) });
+  }
+  if (part === 'archive') {
+    const scans = await archiveDocuments(plan?.archive_queries || [], plan?.terms || []);
+    await topics.update(topic.id, { draft_archive: scans });
+    return Response.json({ part, found: preview(scans) });
+  }
+  if (part === 'footage') {
+    const [web, free] = await Promise.allSettled([
+      plan?.wants_footage ? ask(base44, footagePrompt(question, query), FOOTAGE_SCHEMA, true) : Promise.resolve({ videos: [] }),
+      commonsVideos(plan?.footage_terms || ''),
+    ]);
+    const candidates = web.status === 'fulfilled' && Array.isArray(web.value?.videos) ? web.value.videos.slice(0, 8) : [];
+    const checked = (await inBatches(candidates, 6, checkVideo)).filter(Boolean);
+    const seen = new Set<string>();
+    const videos = [...checked, ...(free.status === 'fulfilled' ? free.value : [])]
+      .filter((v: any) => (seen.has(v.url) ? false : seen.add(v.url)))
+      .slice(0, 12);
+    await topics.update(topic.id, { draft_videos: videos });
+    return Response.json({ part, found: preview(videos) });
+  }
+  const images = await commonsImages(plan?.image_terms || '');
+  await topics.update(topic.id, { draft_images: images });
+  return Response.json({ part, found: preview(images) });
+}
+
+// Opens every page found and keeps only the quotations that are really on it.
+async function check(base44: any, topic: any) {
+  const documents = mergeDocuments([topic.draft_archive || [], topic.draft_for || [], topic.draft_against || []]);
+  await inBatches(documents, 6, checkDocument);
+  const sources = documents.filter((d) => d.status !== 'dead').map((d, i) => ({ ...d, id: `d${i + 1}` }));
+  if (sources.length < 2) {
+    await base44.asServiceRole.entities.Topic.update(topic.id, { status: 'failed' });
+    return fail('Too few sources could be found for that. Try naming the place, the people or the year.', 502);
+  }
+  const videos = (topic.draft_videos || []).map((v: any, i: number) => ({ ...v, id: `v${i + 1}`, graphic: v.graphic || isGraphic(`${v.title} ${v.shows}`) }));
+  // Photographs: the free ones found for the subject, then the picture each source page carries.
+  const images = [
+    ...(topic.draft_images || []),
+    ...sources.filter((d) => d.image).map((d) => ({ url: d.url, file: d.image, thumb: d.image, title: d.title, credit: d.author || hostOf(d.url), date: d.date, description: '', license: '', origin: 'source', source: d.id })),
+  ].slice(0, 30).map((image: any, i: number) => ({ ...image, id: `i${i + 1}` }));
+  await base44.asServiceRole.entities.Topic.update(topic.id, { sources, videos, images, ...DRAFTS });
+  return Response.json({
+    sources: sources.map((d) => ({ id: d.id, title: d.title, from: d.origin === 'archive' ? 'Internet Archive' : hostOf(d.url), status: d.status, confirmed: d.passages.filter((p: any) => p.check === 'found').length })),
+    dropped: documents.length - sources.length,
+    videos: videos.length,
+    images: images.length,
+  });
+}
+
+async function weigh(base44: any, topic: any) {
+  const topics = base44.asServiceRole.entities.Topic;
+  const sources = topic.sources || [];
+  const videos = topic.videos || [];
+  if (sources.length < 2) return fail('The sources have not been checked yet.', 409);
+  const weighed = await ask(base44, weighPrompt(topic.question, topic.title, topic.lens, sources, videos), CASE_SCHEMA, false);
+  const built = assemble(weighed, sources, videos);
+  if (!built.claims.length) {
+    await topics.update(topic.id, { status: 'failed' });
+    return fail('The sources found could not be weighed into claims. Try stating the theory more specifically.', 502);
+  }
+  const saved = await topics.update(topic.id, { ...built, status: 'ready', revision: 1, contributions: [] });
+  return Response.json({ topic: saved });
 }
 
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
+    const user = await signedIn(base44);
+    if (!user) return fail('Sign in to start an investigation.', 401);
     const body = await req.json().catch(() => ({}));
-    const query = typeof body?.query === 'string' ? body.query.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
-    const lens = LENSES.includes(body?.lens) ? body.lens : 'any';
-    if (query.length < 3) {
-      return Response.json({ error: 'Name the theory you want to test.' }, { status: 400 });
-    }
-    // Text the researcher pasted in: their own scans, transcripts or notes of a document.
-    const pasted = (Array.isArray(body?.documents) ? body.documents : [])
-      .slice(0, 3)
-      .map((d: any) => ({ title: text(d?.title, 160), body: String(d?.text || '').slice(0, 40000) }))
-      .filter((d: any) => d.title && d.body.trim().length > 40);
+    if (body?.step === 'start') return await start(base44, user, body);
 
-    const plan = await ask(base44, planPrompt(query, lens), PLAN_SCHEMA, false);
-    const question = text(plan?.question, 300) || query;
-    const terms = (Array.isArray(plan?.key_terms) ? plan.key_terms : []).map((t: unknown) => text(t, 40)).filter(Boolean).slice(0, 8);
-    const archiveQueries = (Array.isArray(plan?.archive_queries) ? plan.archive_queries : []).map(words).filter(Boolean);
-    const footageTerms = words(plan?.footage_terms) || terms.slice(0, 3).join(' ');
-    const wantsFootage = plan?.wants_footage === true || lens === 'media';
+    const topic = await base44.asServiceRole.entities.Topic.get(String(body?.topic_id || '')).catch(() => null);
+    if (!topic) return fail('That topic does not exist.', 404);
+    // A topic is built once, by the person who started it. After that it changes only through
+    // contributions.
+    if (topic.status !== 'building' || topic.started_by_id !== user.id) return fail('This topic is not being built by you.', 409);
 
-    const [caseFor, caseAgainst, scans, webVideos, freeVideos] = await Promise.allSettled([
-      ask(base44, gatherPrompt(question, query, lens, 'for'), DOCS_SCHEMA, true),
-      ask(base44, gatherPrompt(question, query, lens, 'against'), DOCS_SCHEMA, true),
-      archiveDocuments(archiveQueries, terms),
-      wantsFootage ? ask(base44, footagePrompt(question, query), FOOTAGE_SCHEMA, true) : Promise.resolve({ videos: [] }),
-      wantsFootage ? commonsVideos(footageTerms) : Promise.resolve([]),
-    ]);
-    const value = (result: PromiseSettledResult<any>, fallback: any) => (result.status === 'fulfilled' ? result.value : fallback);
-    if (caseFor.status === 'rejected' && caseAgainst.status === 'rejected') throw caseFor.reason;
-
-    const uploads = pasted.map((d: any) => ({
-      origin: 'upload',
-      title: d.title,
-      url: '',
-      passages: excerpts(d.body, terms, 5, 420, 1).map((p) => ({ text: p, check: 'found' })),
-    })).filter((d: any) => d.passages.length);
-
-    const documents = mergeDocuments([
-      uploads,
-      value(scans, []),
-      value(caseFor, {})?.documents || [],
-      value(caseAgainst, {})?.documents || [],
-    ]);
-    await inBatches(documents, 6, checkDocument);
-    const live = documents.filter((d) => d.status !== 'dead').map((d, i) => ({ ...d, id: `d${i + 1}` }));
-    if (live.length < 2) {
-      return Response.json({ error: 'Too few documents could be found for that. Try naming the place, the people or the year.' }, { status: 502 });
-    }
-
-    const candidates = [...(value(webVideos, {})?.videos || []).slice(0, 8)];
-    const checked = (await inBatches(candidates, 6, checkVideo)).filter(Boolean);
-    const seen = new Set<string>();
-    const videos = [...checked, ...value(freeVideos, [])]
-      .filter((v: any) => (seen.has(v.url) ? false : seen.add(v.url)))
-      .slice(0, 12)
-      .map((v: any, i: number) => ({ ...v, id: `v${i + 1}`, graphic: v.graphic || GRAPHIC.test(`${v.title} ${v.shows}`) }));
-
-    const weighed = await ask(base44, weighPrompt(question, query, lens, live, videos), CASE_SCHEMA, false);
-    const investigation = assemble(weighed, live, videos);
-    if (!investigation.claims.length) {
-      return Response.json({ error: 'The documents found could not be weighed into a case. Try stating the theory more specifically.' }, { status: 502 });
-    }
-
-    return Response.json({ investigation: { ...investigation, question } });
+    if (body?.step === 'gather' && PARTS.includes(body?.part)) return await gather(base44, topic, body.part);
+    if (body?.step === 'check') return await check(base44, topic);
+    if (body?.step === 'weigh') return await weigh(base44, topic);
+    return fail('Unknown step.', 400);
   } catch (error: any) {
-    return Response.json({ error: error?.message || 'The investigation failed.' }, { status: 500 });
+    return fail(error?.message || 'The investigation failed.', 500);
   }
 }
