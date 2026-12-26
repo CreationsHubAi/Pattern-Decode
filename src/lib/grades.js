@@ -27,6 +27,10 @@ export function gradeColor(grade) {
   return `hsl(var(${gradeMeta(grade).token}))`;
 }
 
+export function gradeTint(grade) {
+  return `hsl(var(${gradeMeta(grade).token}-tint))`;
+}
+
 export function gradeCounts(items) {
   const counts = { verified: 0, debated: 0, speculation: 0 };
   (items || []).forEach((item) => {

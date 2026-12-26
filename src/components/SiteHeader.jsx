@@ -1,38 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 
-function Sigil() {
+// The navy bar at the top of every screen. A case passes its section tabs as children.
+export default function SiteHeader({ children, showNew = true, newLabel = "New" }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className="h-9 w-9 shrink-0 text-primary"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-      aria-hidden="true"
-    >
-      <circle cx="20" cy="20" r="17.5" strokeOpacity="0.35" />
-      <circle cx="20" cy="20" r="11" strokeOpacity="0.8" />
-      <path d="M20 8.5 L30 26.5 L10 26.5 Z" strokeOpacity="0.55" />
-      <circle cx="20" cy="20" r="2.2" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-export default function SiteHeader({ right }) {
-  return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
-        <Link to="/" className="flex items-center gap-3">
-          <Sigil />
-          <div className="leading-none">
-            <div className="font-heading text-[19px] tracking-wide">
-              Pattern<span className="text-primary">Decoder</span>
-            </div>
-            <div className="label-xs mt-1 hidden text-muted-foreground/60 sm:block">Documents compared, claims graded</div>
-          </div>
+    <header className="sticky top-0 z-30 bg-primary text-primary-foreground print:hidden">
+      <div className="mx-auto flex min-h-14 max-w-[1440px] flex-wrap items-stretch gap-x-6 px-4 lg:px-6">
+        <Link to="/" className="flex flex-1 items-center py-3 text-[17px] font-bold sm:flex-none">
+          PatternDecoder
         </Link>
-        {right}
+        {children ? <div className="order-3 flex w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">{children}</div> : <div className="hidden flex-1 sm:block" />}
+        {showNew ? (
+          <Link to="/" className="btn btn-sticker my-2 self-center">
+            <Plus className="h-4 w-4" aria-hidden="true" /> {newLabel}
+          </Link>
+        ) : null}
       </div>
     </header>
   );

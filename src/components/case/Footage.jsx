@@ -10,8 +10,8 @@ function Clip({ video, place }) {
   const playable = Boolean(video.embed || video.file);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border border-border/60 bg-card/30">
-      <div className="relative aspect-video bg-secondary">
+    <article className="panel flex flex-col overflow-hidden">
+      <div className="relative aspect-video bg-primary text-white">
         {playing && video.embed ? (
           <iframe
             src={video.embed}
@@ -39,9 +39,9 @@ function Clip({ video, place }) {
                 onClick={() => setRevealed(true)}
                 className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center"
               >
-                <EyeOff className="h-5 w-5 text-foreground/80" />
-                <span className="label-xs text-foreground">Graphic footage</span>
-                <span className="text-[12.5px] leading-snug text-foreground/75">
+                <EyeOff className="h-6 w-6" aria-hidden="true" />
+                <span className="font-bold">Graphic footage</span>
+                <span className="text-[13.5px] leading-snug text-white/85">
                   May show death or injury. Select to reveal.
                 </span>
               </button>
@@ -50,10 +50,10 @@ function Clip({ video, place }) {
                 type="button"
                 onClick={() => setPlaying(true)}
                 aria-label={`Play ${video.title}`}
-                className="absolute inset-0 flex items-center justify-center bg-background/20 transition-colors hover:bg-background/5"
+                className="absolute inset-0 flex items-center justify-center bg-primary/30 transition-colors hover:bg-primary/10"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/60 bg-background/70">
-                  <Play className="h-4 w-4 translate-x-0.5" />
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sticker text-sticker-foreground">
+                  <Play className="h-5 w-5 translate-x-0.5" aria-hidden="true" />
                 </span>
               </button>
             ) : null}
@@ -62,24 +62,24 @@ function Clip({ video, place }) {
       </div>
       <div className="flex flex-1 flex-col p-4">
         <GradeBadge grade={status.grade} label={status.label} className="self-start" />
-        <h3 className="mt-3 text-[15px] font-medium leading-snug">{video.title}</h3>
-        <div className="mt-1 text-[12.5px] text-muted-foreground/75">
+        <h3 className="mt-2.5 font-bold leading-snug">{video.title}</h3>
+        <div className="mt-0.5 text-[13.5px] text-muted-foreground">
           {[video.publisher, video.date, place?.name].filter(Boolean).join(" · ")}
         </div>
-        {video.shows ? <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{video.shows}</p> : null}
+        {video.shows ? <p className="mt-2 text-[14.5px] text-muted-foreground">{video.shows}</p> : null}
         {video.verified_by ? (
-          <p className="mt-2 text-[12.5px] text-muted-foreground/75">Confirmed by {video.verified_by}</p>
+          <p className="mt-2 text-[13.5px] text-muted-foreground">Confirmed by {video.verified_by}</p>
         ) : null}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <a
             href={video.url}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 label-xs text-primary hover:opacity-80"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-link underline underline-offset-2"
           >
             Open the source <ExternalLink className="h-3 w-3" />
           </a>
-          {video.license ? <span className="label-xs text-muted-foreground/50">{video.license}</span> : null}
+          {video.license ? <span className="text-[13px] text-muted-foreground">{video.license}</span> : null}
         </div>
       </div>
     </article>
@@ -94,7 +94,7 @@ export default function Footage({ record }) {
 
   if (!videos.length) {
     return (
-      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+      <p className="panel max-w-2xl p-5 text-muted-foreground">
         No footage was found for this case. Video is searched for when a case involves filmed events,
         or when you choose the War &amp; human rights or Media &amp; propaganda field.
       </p>
@@ -103,7 +103,7 @@ export default function Footage({ record }) {
 
   return (
     <div>
-      <p className="max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">
+      <p className="max-w-[75ch] text-muted-foreground">
         A video shows what was in front of the camera, not who was responsible or why. Check where
         and when each clip was filmed before relying on it.
       </p>

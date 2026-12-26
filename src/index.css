@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,79 +6,66 @@
 
 @layer base {
   :root {
-    --background: 240 6% 4%;
-    --foreground: 40 14% 93%;
-    --card: 240 5% 7%;
-    --card-foreground: 40 14% 93%;
-    --popover: 240 6% 6%;
-    --popover-foreground: 40 14% 93%;
-    --primary: 40 52% 60%;
-    --primary-foreground: 240 10% 6%;
-    --secondary: 240 4% 12%;
-    --secondary-foreground: 40 12% 90%;
-    --muted: 240 4% 11%;
-    --muted-foreground: 40 7% 60%;
-    --accent: 240 4% 15%;
-    --accent-foreground: 40 14% 95%;
-    --destructive: 0 58% 50%;
-    --destructive-foreground: 40 14% 96%;
-    --border: 240 5% 16%;
-    --input: 240 5% 19%;
-    --ring: 40 52% 58%;
-    --radius: 0.35rem;
-    --chart-1: 40 52% 60%;
-    --chart-2: 176 36% 52%;
-    --chart-3: 268 38% 68%;
-    --chart-4: 352 52% 64%;
-    --chart-5: 212 48% 62%;
+    --background: 218 22% 93%;
+    --foreground: 221 39% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 39% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 39% 11%;
+    --primary: 221 51% 16%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 23% 97%;
+    --secondary-foreground: 221 39% 11%;
+    --muted: 220 23% 97%;
+    --muted-foreground: 220 18% 35%;
+    --accent: 220 20% 94%;
+    --accent-foreground: 221 39% 11%;
+    --destructive: 0 68% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 219 21% 85%;
+    --input: 219 21% 72%;
+    --ring: 221 69% 46%;
+    --radius: 0.375rem;
+    --chart-1: 221 51% 16%;
+    --chart-2: 150 61% 28%;
+    --chart-3: 266 46% 44%;
+    --chart-4: 39 100% 27%;
+    --chart-5: 221 69% 46%;
 
-    --node-person: 352 52% 66%;
-    --node-work: 176 34% 54%;
-    --node-branding: 96 30% 55%;
-    --node-symbol: 40 56% 62%;
-    --node-institution: 212 46% 64%;
-    --node-concept: 268 36% 70%;
-    --node-event: 22 60% 64%;
+    /* The one loud colour: the exhibit sticker. Blue marks evidence against, and links. */
+    --sticker: 46 100% 62%;
+    --sticker-foreground: 221 39% 11%;
+    --link: 221 69% 46%;
 
-    --grade-verified: 152 40% 58%;
-    --grade-debated: 40 62% 62%;
-    --grade-speculation: 284 30% 72%;
+    --node-person: 350 60% 42%;
+    --node-work: 184 60% 28%;
+    --node-branding: 100 40% 32%;
+    --node-symbol: 39 100% 27%;
+    --node-institution: 221 69% 46%;
+    --node-concept: 266 46% 44%;
+    --node-event: 20 80% 38%;
 
-    --font-heading: 'Cormorant Garamond', 'Times New Roman', serif;
-    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --grade-verified: 150 61% 28%;
+    --grade-debated: 39 100% 27%;
+    --grade-speculation: 266 46% 44%;
+    --grade-verified-tint: 145 42% 91%;
+    --grade-debated-tint: 41 86% 89%;
+    --grade-speculation-tint: 266 57% 93%;
 
-    --sidebar-background: 240 6% 5%;
-    --sidebar-foreground: 40 10% 88%;
-    --sidebar-primary: 40 52% 60%;
-    --sidebar-primary-foreground: 240 10% 6%;
-    --sidebar-accent: 240 4% 13%;
-    --sidebar-accent-foreground: 40 12% 92%;
-    --sidebar-border: 240 5% 16%;
-    --sidebar-ring: 40 52% 58%;
-  }
+    --font-heading: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-quote: 'Source Serif 4', Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  .dark {
-    --background: 240 6% 4%;
-    --foreground: 40 14% 93%;
-    --card: 240 5% 7%;
-    --card-foreground: 40 14% 93%;
-    --popover: 240 6% 6%;
-    --popover-foreground: 40 14% 93%;
-    --primary: 40 52% 60%;
-    --primary-foreground: 240 10% 6%;
-    --secondary: 240 4% 12%;
-    --secondary-foreground: 40 12% 90%;
-    --muted: 240 4% 11%;
-    --muted-foreground: 40 7% 60%;
-    --accent: 240 4% 15%;
-    --accent-foreground: 40 14% 95%;
-    --destructive: 0 58% 50%;
-    --destructive-foreground: 40 14% 96%;
-    --border: 240 5% 16%;
-    --input: 240 5% 19%;
-    --ring: 40 52% 58%;
+    --sidebar-background: 221 51% 16%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 46 100% 62%;
+    --sidebar-primary-foreground: 221 39% 11%;
+    --sidebar-accent: 221 45% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 221 40% 26%;
+    --sidebar-ring: 46 100% 62%;
   }
 }
 
@@ -92,7 +79,17 @@
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.3);
+    background: hsl(var(--sticker));
+    color: hsl(var(--sticker-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 
   ::-webkit-scrollbar {
@@ -110,42 +107,64 @@
   }
 }
 
-@layer utilities {
+@layer components {
+  /* A small bold label: column heads, source kinds, counts. */
   .label-xs {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1.2;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+    font-size: 0.78125rem;
+    line-height: 1.3;
+    font-weight: 600;
   }
 
+  .btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border border-primary bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .btn-sticker {
+    @apply border-sticker bg-sticker text-sticker-foreground hover:bg-sticker/85;
+  }
+
+  .btn-quiet {
+    @apply border-border font-medium text-muted-foreground hover:border-primary hover:text-foreground;
+  }
+
+  .panel {
+    @apply rounded-md border border-border bg-card;
+  }
+
+  /* The exhibit sticker: sits on the top edge of a quoted source. */
+  .sticker {
+    @apply absolute -top-2.5 left-4 rounded-sm bg-sticker px-3 py-0.5 text-[12.5px] font-bold uppercase tracking-wide text-sticker-foreground;
+    box-shadow: 0 2px 3px hsl(var(--foreground) / 0.18);
+  }
+
+  .sticker-against {
+    @apply bg-link text-white;
+  }
+
+  .quote {
+    font-family: var(--font-quote);
+  }
+
+  .field {
+    @apply w-full rounded border border-input bg-card px-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground/80 focus:border-link;
+  }
+}
+
+@layer utilities {
   .map-field {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.075) 1px, transparent 1px);
+    background-image: radial-gradient(hsl(var(--foreground) / 0.12) 1px, transparent 1px);
     background-size: 22px 22px;
     background-position: center;
-  }
-
-  .veil {
-    background: radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.07), transparent 62%);
   }
 }
 
 /* Print / Save as PDF: the report on paper. Only .report-print is shown (everything else on the
    page carries print:hidden), and the archive palette flips to ink on white. */
 @media print {
-  :root,
-  .dark {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 8%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 8%;
-    --muted-foreground: 240 4% 34%;
-    --border: 240 5% 78%;
-    --primary: 32 62% 30%;
-    --grade-verified: 152 60% 24%;
-    --grade-debated: 32 70% 30%;
-    --grade-speculation: 284 36% 36%;
-  }
 
   @page {
     margin: 16mm 18mm;
@@ -166,13 +185,13 @@
   }
 }
 
-/* The world map sits in the reading room: dark controls, hairline borders, no drop shadows. */
+/* The world map takes the app's own controls: bordered, no drop shadows. */
 .leaflet-container {
   font-family: var(--font-body);
 }
 
 .leaflet-container .leaflet-control-attribution {
-  background: hsl(var(--background) / 0.75);
+  background: hsl(var(--card) / 0.85);
   color: hsl(var(--muted-foreground));
   font-size: 10px;
 }

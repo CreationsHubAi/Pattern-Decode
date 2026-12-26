@@ -142,7 +142,7 @@ export default function ConnectionWeb({ nodes, edges, selectedId, onSelect }) {
 
   return (
     <div className="relative">
-      <div className="map-field overflow-x-auto rounded-md border border-border/70 bg-background/50">
+      <div className="map-field overflow-x-auto rounded-md border border-border bg-card">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
@@ -191,22 +191,22 @@ export default function ConnectionWeb({ nodes, edges, selectedId, onSelect }) {
         </svg>
       </div>
 
-      <div className="absolute right-3 top-3 flex flex-col gap-1 rounded-md border border-border/70 bg-card/80 p-1 backdrop-blur">
+      <div className="absolute right-3 top-3 flex flex-col gap-1 rounded border border-border bg-card p-1">
         <button
           type="button"
           onClick={() => zoomBy(1.25)}
           aria-label="Zoom in"
-          className="rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={() => zoomBy(0.8)}
           aria-label="Zoom out"
-          className="rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Minus className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -215,13 +215,13 @@ export default function ConnectionWeb({ nodes, edges, selectedId, onSelect }) {
             setView({ x: 0, y: 0, k: 1 });
           }}
           aria-label="Reset view"
-          className="rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-4 label-xs text-muted-foreground/50">
+      <div className="pointer-events-none absolute bottom-3 left-4 text-[12.5px] text-muted-foreground">
         drag to pan · scroll to zoom · click a name
       </div>
     </div>

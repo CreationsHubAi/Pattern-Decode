@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Check, Copy, Globe, Loader2, Lock } from "lucide-react";
+import { Check, Copy, Globe, Loader2, Lock, Share2 } from "lucide-react";
 import { isShared, publishCase, shareUrl, unpublishCase } from "@/lib/share";
 
 // Owner controls for the public link. A case is private until its owner publishes it.
 export default function ShareControl({ record, onChange }) {
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -33,63 +34,54 @@ export default function ShareControl({ record, onChange }) {
   };
 
   return (
-    <div className="rounded-md border border-border/60 bg-card/30 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`inline-flex items-center gap-1.5 label-xs ${shared ? "text-primary/80" : "text-muted-foreground/60"}`}>
-          {shared ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-          {shared ? "Public link · not indexed" : "Private"}
-        </span>
-        {shared ? (
-          <button
-            type="button"
-            onClick={() => run(unpublishCase)}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-border/70 px-2.5 py-1.5 label-xs text-muted-foreground transition-colors hover:border-destructive/50 hover:text-foreground disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-            Unpublish
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => run(publishCase)}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-primary/50 bg-primary/10 px-2.5 py-1.5 label-xs text-primary transition-colors hover:bg-primary/15 disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-            {record?.share_id ? "Publish again" : "Create public link"}
-          </button>
-        )}
-      </div>
-
-      {shared ? (
-        <div className="mt-2.5 flex items-center gap-1.5">
-          <input
-            readOnly
-            value={url}
-            aria-label="Public link"
-            onFocus={(event) => event.target.select()}
-            className="h-8 min-w-0 flex-1 rounded-sm border border-border/60 bg-background/60 px-2 font-mono text-[11px] text-muted-foreground outline-none focus:border-primary/40"
-          />
-          <button
-            type="button"
-            onClick={copy}
-            aria-label="Copy public link"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm border border-border/70 px-2.5 label-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-          >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            {copied ? "Copied" : "Copy"}
-          </button>
+    <div className="relative">
+      <button type="button" className="btn btn-primary" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <Share2 className="h-4 w-4" aria-hidden="true" /> Share proof
+      </button>
+      {open ? (
+        <div className="panel absolute left-0 top-full z-20 mt-2 w-[min(22rem,calc(100vw-2rem))] p-4 shadow-[0_8px_24px_hsl(var(--foreground)/0.16)] sm:left-auto sm:right-0">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              {shared ? <Globe className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
+              {shared ? "Public link is on" : "Private"}
+            </span>
+            {shared ? (
+              <button type="button" onClick={() => run(unpublishCase)} disabled={busy} className="btn btn-quiet">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                Unpublish
+              </button>
+            ) : (
+              <button type="button" onClick={() => run(publishCase)} disabled={busy} className="btn btn-sticker">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {record?.share_id ? "Publish again" : "Create public link"}
+              </button>
+            )}
+          </div>
+          {shared ? (
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                readOnly
+                value={url}
+                aria-label="Public link"
+                onFocus={(event) => event.target.select()}
+                className="field h-10 min-w-0 flex-1 text-[13.5px]"
+              />
+              <button type="button" onClick={copy} className="btn">
+                {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 text-[13.5px] text-muted-foreground">
+              {record?.share_id
+                ? "The link is switched off. Anyone who opens it sees that the case isn't public."
+                : "Only you can see this case. Publishing creates a read-only link anyone can open, footage included."}
+            </p>
+          )}
+          {shared ? <p className="mt-2 text-[13px] text-muted-foreground">Anyone with the link can read it. Search engines are asked not to list it.</p> : null}
+          {error ? <p role="alert" className="mt-2 text-[13.5px] font-medium text-destructive">{error}</p> : null}
         </div>
-      ) : (
-        <p className="mt-2 text-[12px] leading-snug text-muted-foreground/60">
-          {record?.share_id
-            ? "The link is switched off. Anyone who opens it sees that the case isn't public."
-            : "Only you can see this case. Publishing creates a read-only link anyone can open, footage included."}
-        </p>
-      )}
-
-      {error ? <p className="mt-2 font-mono text-[11px] text-destructive">{error}</p> : null}
+      ) : null}
     </div>
   );
 }

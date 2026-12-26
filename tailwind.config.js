@@ -41,6 +41,11 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			sticker: {
+  				DEFAULT: 'hsl(var(--sticker))',
+  				foreground: 'hsl(var(--sticker-foreground))'
+  			},
+  			link: 'hsl(var(--link))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

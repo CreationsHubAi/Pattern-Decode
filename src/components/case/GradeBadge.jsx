@@ -1,14 +1,12 @@
 import React from "react";
-import { gradeColor, gradeMeta } from "@/lib/grades";
+import { gradeColor, gradeMeta, gradeTint } from "@/lib/grades";
 
 export default function GradeBadge({ grade, label, className = "" }) {
-  const color = gradeColor(grade);
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 label-xs ${className}`}
-      style={{ color, borderColor: `hsl(var(${gradeMeta(grade).token}) / 0.45)`, background: `hsl(var(${gradeMeta(grade).token}) / 0.08)` }}
+      className={`inline-block shrink-0 whitespace-nowrap rounded-sm px-2 py-0.5 text-[12.5px] font-bold ${className}`}
+      style={{ color: gradeColor(grade), background: gradeTint(grade) }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
       {label || gradeMeta(grade).label}
     </span>
   );

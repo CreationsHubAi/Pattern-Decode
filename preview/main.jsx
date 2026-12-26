@@ -11,8 +11,8 @@ import "@/index.css";
 ReactDOM.createRoot(document.getElementById("root")).render(
   <MemoryRouter>
     <ScrollToTop />
-    <div className="bg-primary/15 px-4 py-1.5 text-center label-xs text-primary print:hidden">
-      Preview · searches return the sample case, not live results
+    <div className="bg-sticker px-4 py-1 text-center text-[13px] font-semibold text-sticker-foreground print:hidden">
+      Preview: searches return the sample case, not live results
     </div>
     <Routes>
       <Route path="/" element={<Home />} />

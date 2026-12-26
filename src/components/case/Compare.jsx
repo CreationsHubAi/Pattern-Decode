@@ -1,42 +1,5 @@
 import React from "react";
-import { ExternalLink } from "lucide-react";
-import { checkLabel, docKind, docNumber, docOrigin } from "@/lib/caseModel";
-
-function Side({ side, doc }) {
-  if (!doc) return null;
-  return (
-    <div className="flex min-w-0 flex-col rounded-md border border-border/60 bg-card/40 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <span className="label-xs text-primary/80">
-          Source {docNumber(doc)} · {docKind(doc)}
-        </span>
-        {doc.date ? <span className="label-xs text-muted-foreground/60">{doc.date}</span> : null}
-      </div>
-      <blockquote className="mt-3 flex-1 border-l-2 border-primary/50 pl-3 font-heading text-[19px] leading-snug">
-        “{side.quote}”
-      </blockquote>
-      <div className="mt-4 text-[13px] leading-snug text-foreground/85">{doc.title}</div>
-      <div className="mt-1 text-[12px] text-muted-foreground/70">
-        {[doc.author, docOrigin(doc)].filter(Boolean).join(" · ")}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[10.5px] tracking-wide text-muted-foreground/60">
-          {checkLabel(side.check, doc)}
-        </span>
-        {doc.url ? (
-          <a
-            href={doc.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 label-xs text-primary hover:opacity-80"
-          >
-            Open the source <ExternalLink className="h-3 w-3" />
-          </a>
-        ) : null}
-      </div>
-    </div>
-  );
-}
+import Exhibit from "./Exhibit";
 
 // Two documents on one fact, quoted side by side, with what differs and the most ordinary way
 // both could be true.
@@ -47,7 +10,7 @@ export default function Compare({ record }) {
 
   if (!items.length) {
     return (
-      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+      <p className="panel max-w-2xl p-5 text-muted-foreground">
         No two documents found for this case contradict each other on a fact. The sources are listed
         below; add a document of your own to a new search to compare it against them.
       </p>
@@ -55,28 +18,28 @@ export default function Compare({ record }) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-5">
       {items.map((item) => (
-        <article key={item.id}>
-          <h3 className="font-heading text-2xl leading-snug">{item.title}</h3>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <Side side={item.a} doc={byId(item.a?.doc)} />
-            <Side side={item.b} doc={byId(item.b?.doc)} />
+        <article key={item.id} className="panel p-4 sm:p-6">
+          <h2 className="text-xl font-bold tracking-tight">{item.title}</h2>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <Exhibit doc={byId(item.a?.doc)} quote={item.a?.quote} check={item.a?.check} />
+            <Exhibit doc={byId(item.b?.doc)} quote={item.b?.quote} check={item.b?.check} />
           </div>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <dl className="mt-5 grid gap-4 border-t border-border pt-4 md:grid-cols-2">
             {item.conflict ? (
-              <div className="rounded-md border border-border/60 p-4">
-                <div className="label-xs text-muted-foreground/55">What differs</div>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/85">{item.conflict}</p>
+              <div>
+                <dt className="label-xs text-muted-foreground">What differs</dt>
+                <dd className="mt-1">{item.conflict}</dd>
               </div>
             ) : null}
             {item.ordinary_explanation ? (
-              <div className="rounded-md border border-border/60 p-4">
-                <div className="label-xs text-muted-foreground/55">The ordinary explanation</div>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/85">{item.ordinary_explanation}</p>
+              <div>
+                <dt className="label-xs text-muted-foreground">The ordinary explanation</dt>
+                <dd className="mt-1">{item.ordinary_explanation}</dd>
               </div>
             ) : null}
-          </div>
+          </dl>
         </article>
       ))}
     </div>

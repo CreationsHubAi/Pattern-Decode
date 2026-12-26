@@ -1,31 +1,22 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import SiteHeader from "@/components/SiteHeader";
-import CaseView from "./CaseView";
+import CaseView, { caseTabs } from "./CaseView";
 import ExportControls from "./ExportControls";
 import ReportPrint from "./ReportPrint";
 import { LENS_LABEL } from "@/lib/caseModel";
 
-const HEADER_LINK =
-  "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border border-border/70 px-3 py-2 label-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground";
-
-// The frame around a case: header, title line, report buttons, and whatever the page adds beside
-// the title (the owner's share control, a note on the example).
-export default function CasePage({ status, record, eyebrow, aside, missingTitle, missingText, backLabel = "New investigation" }) {
-  const back = (
-    <Link to="/" className={HEADER_LINK}>
-      <ArrowLeft className="h-3 w-3" />
-      <span className="sm:hidden">New</span>
-      <span className="hidden sm:inline">{backLabel}</span>
-    </Link>
-  );
+// The frame around a case: the bar with its section tabs, the case band (title, finding, share
+// and report buttons), and the chosen section below.
+export default function CasePage({ status, record, badge, actions, note, missingTitle, missingText, newLabel }) {
+  const [tab, setTab] = useState("findings");
+  useEffect(() => setTab("findings"), [record?.id, record?.share_id]);
 
   if (status === "loading") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-5 w-5 animate-spin text-primary/60" />
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Loading" />
       </div>
     );
   }
@@ -33,10 +24,10 @@ export default function CasePage({ status, record, eyebrow, aside, missingTitle,
   if (status !== "ready" || !record) {
     return (
       <div className="min-h-screen">
-        <SiteHeader right={back} />
-        <div className="mx-auto max-w-xl px-6 py-28 text-center">
-          <h1 className="font-heading text-3xl">{missingTitle}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">{missingText}</p>
+        <SiteHeader newLabel={newLabel} />
+        <div className="mx-auto max-w-xl px-6 py-24 text-center">
+          <h1 className="text-2xl font-bold">{missingTitle}</h1>
+          <p className="mt-2 text-muted-foreground">{missingText}</p>
         </div>
       </div>
     );
@@ -45,31 +36,54 @@ export default function CasePage({ status, record, eyebrow, aside, missingTitle,
   return (
     <div className="min-h-screen">
       <div className="print:hidden">
-        <SiteHeader right={back} />
-        <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 lg:px-8">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
-            <div className="min-w-0">
-              {eyebrow ? <div className="label-xs mb-3 text-primary/70">{eyebrow}</div> : null}
-              <h1 className="font-heading text-3xl leading-tight sm:text-4xl">{record.query}</h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="label-xs text-primary/70">{LENS_LABEL[record.lens] || LENS_LABEL.any}</span>
-                <span className="label-xs text-muted-foreground/50">
-                  {(record.documents || []).length} documents · {(record.claims || []).length} claims
-                </span>
-                {record.created_date ? (
-                  <span className="label-xs text-muted-foreground/40">
-                    {format(new Date(record.created_date), "d MMM yyyy")}
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-4">
-                <ExportControls record={record} />
-              </div>
-            </div>
-            {aside}
-          </div>
+        <SiteHeader newLabel={newLabel}>
+          <nav role="tablist" aria-label="Sections of this case" className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+            {caseTabs(record).map((item) => {
+              const on = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setTab(item.key)}
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-y-[3px] border-transparent px-3 py-2.5 text-[15px] transition-colors ${
+                    on ? "border-b-sticker font-semibold text-white" : "text-primary-foreground/75 hover:text-white"
+                  }`}
+                >
+                  {item.label} <span className="text-[12.5px] tabular-nums opacity-70">{item.count}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </SiteHeader>
 
-          <CaseView record={record} />
+        <div className="border-b border-border bg-card">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-6">
+            <div className="min-w-0">
+              <h1 className="text-[22px] font-bold leading-tight tracking-tight sm:text-[26px]">{record.query}</h1>
+              {record.finding ? <p className="mt-1.5 max-w-[75ch] text-muted-foreground">{record.finding}</p> : null}
+              <p className="mt-2 flex flex-wrap gap-x-2 text-[13.5px] text-muted-foreground">
+                {badge ? <span className="rounded-sm bg-accent px-2 font-semibold text-foreground">{badge}</span> : null}
+                <span>
+                  {[
+                    LENS_LABEL[record.lens] || LENS_LABEL.any,
+                    `${(record.documents || []).length} documents`,
+                    record.created_date ? format(new Date(record.created_date), "d MMM yyyy") : null,
+                  ].filter(Boolean).join(" · ")}
+                </span>
+              </p>
+              {note ? <p className="mt-2 max-w-[75ch] text-[13.5px] text-muted-foreground">{note}</p> : null}
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {actions}
+              <ExportControls record={record} />
+            </div>
+          </div>
+        </div>
+
+        <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 lg:px-6">
+          <CaseView record={record} tab={tab} />
         </main>
       </div>
       <ReportPrint record={record} />

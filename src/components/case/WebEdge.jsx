@@ -15,14 +15,14 @@ export default function WebEdge({ edge, from, to, active, dimmed }) {
   const labelY = 0.25 * from.y + 0.5 * ctrlY + 0.25 * to.y;
 
   return (
-    <g style={{ opacity: dimmed ? 0.07 : active ? 0.95 : 0.34, transition: "opacity 240ms ease" }}>
+    <g style={{ opacity: dimmed ? 0.12 : active ? 1 : 0.7, transition: "opacity 240ms ease" }}>
       <path
         d={path}
         fill="none"
         stroke={gradeColor(edge.grade)}
-        strokeWidth={active ? 1.8 : 0.7 + weight * 1.1}
-        strokeOpacity={0.45 + weight * 0.5}
-        strokeDasharray={DASH[edge.grade] ?? DASH.speculation}
+        strokeWidth={active ? 2.4 : 1.2 + weight * 1.1}
+        strokeOpacity={1}
+        strokeDasharray={edge.grade in DASH ? DASH[edge.grade] : DASH.speculation}
         strokeLinecap="round"
       />
       {active ? (
@@ -31,13 +31,12 @@ export default function WebEdge({ edge, from, to, active, dimmed }) {
           y={labelY}
           textAnchor="middle"
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 9.5,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontFamily: "var(--font-body)",
+            fontSize: 11.5,
+            fontWeight: 600,
             fill: "hsl(var(--foreground))",
             paintOrder: "stroke",
-            stroke: "hsl(var(--background))",
+            stroke: "hsl(var(--card))",
             strokeWidth: 4,
             strokeLinejoin: "round",
           }}

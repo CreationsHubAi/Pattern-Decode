@@ -41,8 +41,8 @@ export default function SharedCase() {
     <CasePage
       status={status}
       record={record}
-      eyebrow="Shared case · read only"
-      backLabel="Run your own"
+      badge="Shared case, read only"
+      newLabel="Run your own"
       missingTitle="This case isn't public"
       missingText="Its owner may have unpublished it, or the link may be incomplete."
     />

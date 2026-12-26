@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, FilePlus2, Loader2, X } from "lucide-react";
+import { FilePlus2, Loader2, Search, X } from "lucide-react";
 import { LENSES, PRESETS } from "@/lib/caseModel";
 
 const MAX_DOCS = 3;
@@ -18,33 +18,34 @@ export default function SearchConsole({ busy, onInvestigate }) {
   const patch = (index, change) => setDocs((list) => list.map((doc, i) => (i === index ? { ...doc, ...change } : doc)));
 
   return (
-    <div>
-      <form onSubmit={submit}>
-        <div className="rounded-lg border border-border/80 bg-card/40 p-1.5 transition-colors focus-within:border-primary/40">
-          <div className="flex flex-col gap-1.5 sm:flex-row">
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="What do you want to investigate?"
-              aria-label="What do you want to investigate?"
-              maxLength={300}
-              className="h-14 min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none placeholder:text-muted-foreground/45"
-              disabled={busy}
-            />
-            <button
-              type="submit"
-              disabled={!ready}
-              className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-7 label-xs text-primary-foreground transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              {busy ? "Investigating" : "Investigate"}
-              {!busy ? <ArrowRight className="h-3.5 w-3.5" /> : null}
-            </button>
-          </div>
-        </div>
+    <form onSubmit={submit} className="panel p-4 sm:p-6">
+      <label htmlFor="query" className="text-lg font-bold">What do you want to investigate?</label>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input
+          id="query"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="For example: was the Nashville Parthenon really a temporary building?"
+          maxLength={300}
+          disabled={busy}
+          className="field h-12 min-w-0 flex-1"
+        />
+        <button type="submit" disabled={!ready} className="btn btn-sticker h-12 px-6 text-[15px]">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+          {busy ? "Investigating" : "Investigate"}
+        </button>
+      </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="label-xs mr-1 text-muted-foreground/45">Field</span>
+      {busy ? (
+        <p role="status" className="mt-3 rounded bg-sticker/25 px-3 py-2 text-[14.5px] font-medium">
+          Finding documents on both sides, opening each page to check the quotes, then grading the
+          claims. This usually takes one to three minutes. Keep this page open.
+        </p>
+      ) : null}
+
+      <fieldset className="mt-4" disabled={busy}>
+        <legend className="label-xs text-muted-foreground">Field</legend>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
           {LENSES.map((option) => {
             const active = lens === option.value;
             return (
@@ -53,11 +54,8 @@ export default function SearchConsole({ busy, onInvestigate }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setLens(option.value)}
-                disabled={busy}
-                className={`rounded-full border px-3 py-1.5 label-xs transition-colors ${
-                  active
-                    ? "border-primary/60 bg-primary/10 text-primary"
-                    : "border-border/70 text-muted-foreground hover:border-border hover:text-foreground"
+                className={`rounded border px-3 py-1.5 text-sm transition-colors ${
+                  active ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-input bg-card text-foreground hover:border-primary"
                 }`}
               >
                 {option.label}
@@ -65,79 +63,73 @@ export default function SearchConsole({ busy, onInvestigate }) {
             );
           })}
         </div>
+      </fieldset>
 
-        {docs.map((doc, index) => (
-          <div key={index} className="mt-4 rounded-md border border-border/70 bg-card/30 p-3">
-            <div className="flex items-center gap-2">
-              <input
-                value={doc.title}
-                onChange={(event) => patch(index, { title: event.target.value })}
-                placeholder="Name of the document, e.g. Official Guide, 1897, page 73"
-                aria-label="Name of the document"
-                maxLength={160}
-                disabled={busy}
-                className="h-9 min-w-0 flex-1 rounded-sm border border-border/60 bg-background/60 px-3 text-[13.5px] outline-none focus:border-primary/40"
-              />
+      {docs.map((doc, index) => (
+        <div key={index} className="mt-4 rounded border border-border bg-secondary p-3">
+          <div className="flex items-center gap-2">
+            <input
+              value={doc.title}
+              onChange={(event) => patch(index, { title: event.target.value })}
+              placeholder="Name of the document, e.g. Official Guide, 1897, page 73"
+              aria-label="Name of the document"
+              maxLength={160}
+              disabled={busy}
+              className="field h-10 min-w-0 flex-1"
+            />
+            <button
+              type="button"
+              onClick={() => setDocs((list) => list.filter((_, i) => i !== index))}
+              aria-label="Remove this document"
+              disabled={busy}
+              className="rounded p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <textarea
+            value={doc.text}
+            onChange={(event) => patch(index, { text: event.target.value })}
+            placeholder="Paste the text of the document here. It is compared with everything else that is found."
+            aria-label="Text of the document"
+            maxLength={40000}
+            rows={5}
+            disabled={busy}
+            className="field mt-2 resize-y py-2 leading-relaxed"
+          />
+        </div>
+      ))}
+      {docs.length < MAX_DOCS ? (
+        <button
+          type="button"
+          onClick={() => setDocs((list) => [...list, { title: "", text: "" }])}
+          disabled={busy}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-link"
+        >
+          <FilePlus2 className="h-4 w-4" aria-hidden="true" /> Add a document of your own to compare
+        </button>
+      ) : null}
+
+      <div className="mt-5 border-t border-border pt-4">
+        <p className="label-xs text-muted-foreground">Or start from one of these</p>
+        <ul className="mt-1.5 grid gap-1 sm:grid-cols-2">
+          {PRESETS.map((preset) => (
+            <li key={preset.query}>
               <button
                 type="button"
-                onClick={() => setDocs((list) => list.filter((_, i) => i !== index))}
-                aria-label="Remove this document"
+                onClick={() => {
+                  setQuery(preset.query);
+                  setLens(preset.lens);
+                }}
                 disabled={busy}
-                className="rounded-sm p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="text-left text-[14.5px] text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
               >
-                <X className="h-3.5 w-3.5" />
+                {preset.query}
               </button>
-            </div>
-            <textarea
-              value={doc.text}
-              onChange={(event) => patch(index, { text: event.target.value })}
-              placeholder="Paste the text of the document here. It is compared with everything else that is found."
-              aria-label="Text of the document"
-              maxLength={40000}
-              rows={5}
-              disabled={busy}
-              className="mt-2 w-full resize-y rounded-sm border border-border/60 bg-background/60 p-3 text-[13.5px] leading-relaxed outline-none focus:border-primary/40"
-            />
-          </div>
-        ))}
-        {docs.length < MAX_DOCS ? (
-          <button
-            type="button"
-            onClick={() => setDocs((list) => [...list, { title: "", text: "" }])}
-            disabled={busy}
-            className="mt-4 inline-flex items-center gap-2 label-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <FilePlus2 className="h-3.5 w-3.5" /> Add a document of your own to compare
-          </button>
-        ) : null}
-      </form>
-
-      <div className="mt-6">
-        <span className="label-xs text-muted-foreground/45">Try</span>
-        <div className="mt-2 flex flex-col items-start gap-2">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.query}
-              type="button"
-              onClick={() => {
-                setQuery(preset.query);
-                setLens(preset.lens);
-              }}
-              disabled={busy}
-              className="text-left text-[13.5px] text-muted-foreground/80 underline decoration-border/70 decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary/60"
-            >
-              {preset.query}
-            </button>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-
-      {busy ? (
-        <p role="status" className="mt-5 font-mono text-[11px] leading-relaxed tracking-wider text-primary/70">
-          Finding documents on both sides, opening each page to check the quotes, then grading the
-          claims · usually one to three minutes. Keep this page open.
-        </p>
-      ) : null}
-    </div>
+    </form>
   );
 }

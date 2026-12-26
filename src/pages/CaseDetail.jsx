@@ -33,7 +33,7 @@ export default function CaseDetail() {
       record={record}
       missingTitle="This case is not in your archive"
       missingText="It may have been removed, or the link may be incomplete."
-      aside={
+      actions={
         record ? (
           <ShareControl record={record} onChange={(patch) => setRecord((current) => ({ ...current, ...patch }))} />
         ) : null

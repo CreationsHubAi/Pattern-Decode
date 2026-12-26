@@ -40,20 +40,20 @@ export default function WebNode({
         fill="hsl(var(--card))"
         stroke={color}
         strokeOpacity={selected ? 1 : 0.85}
-        strokeWidth={selected ? 2.4 : 1.3}
+        strokeWidth={selected ? 3 : 2}
       />
       <circle r={Math.max(2.2, radius * 0.3)} fill={color} opacity={0.9} />
       <text
         y={radius + 15}
         textAnchor="middle"
         style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: 10.5,
-          letterSpacing: "0.05em",
+          fontFamily: "var(--font-body)",
+          fontSize: 12,
+          fontWeight: 500,
           fill: "hsl(var(--foreground))",
-          opacity: selected || !dimmed ? 0.82 : 0.3,
+          opacity: selected || !dimmed ? 1 : 0.4,
           paintOrder: "stroke",
-          stroke: "hsl(var(--background))",
+          stroke: "hsl(var(--card))",
           strokeWidth: 3,
           strokeLinejoin: "round",
         }}

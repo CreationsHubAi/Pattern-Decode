@@ -8,14 +8,8 @@ export default function Example() {
     <CasePage
       status="ready"
       record={SAMPLE_CASE}
-      eyebrow="Worked example"
-      aside={
-        <div className="rounded-md border border-border/60 bg-card/30 p-4 text-[13px] leading-relaxed text-muted-foreground">
-          Built from three real sources: an 1897 guidebook scanned by the Internet Archive, the
-          Tennessee State Library &amp; Archives, and the museum that runs the building. Every quote
-          was checked against its page.
-        </div>
-      }
+      badge="Worked example"
+      note="Built from three real sources: an 1897 guidebook scanned by the Internet Archive, the Tennessee State Library & Archives, and the museum that runs the building. Every quote was checked against its page."
     />
   );
 }
