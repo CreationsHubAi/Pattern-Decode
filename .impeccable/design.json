@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T18:50:04Z",
+  "title": "Design System: PatternDecoder",
+  "extensions": {
+    "colorMeta": {
+      "navy-bar": {
+        "role": "primary",
+        "displayName": "Navy Bar",
+        "canonical": "hsl(221 51% 16%)",
+        "tonalRamp": [
+          "hsl(221 36% 15%)",
+          "hsl(221 43% 26%)",
+          "hsl(221 51% 37%)",
+          "hsl(221 51% 48%)",
+          "hsl(221 51% 60%)",
+          "hsl(221 51% 72%)",
+          "hsl(221 43% 84%)",
+          "hsl(221 36% 95%)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "hsl(221 39% 11%)",
+        "tonalRamp": [
+          "hsl(221 27% 15%)",
+          "hsl(221 33% 26%)",
+          "hsl(221 39% 37%)",
+          "hsl(221 39% 48%)",
+          "hsl(221 39% 60%)",
+          "hsl(221 39% 72%)",
+          "hsl(221 33% 84%)",
+          "hsl(221 27% 95%)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "hsl(220 18% 35%)",
+        "tonalRamp": [
+          "hsl(220 13% 15%)",
+          "hsl(220 15% 26%)",
+          "hsl(220 18% 37%)",
+          "hsl(220 18% 48%)",
+          "hsl(220 18% 60%)",
+          "hsl(220 18% 72%)",
+          "hsl(220 15% 84%)",
+          "hsl(220 13% 95%)"
+        ]
+      },
+      "desk-grey": {
+        "role": "neutral",
+        "displayName": "Desk Grey",
+        "canonical": "hsl(218 22% 93%)",
+        "tonalRamp": [
+          "hsl(218 15% 15%)",
+          "hsl(218 19% 26%)",
+          "hsl(218 22% 37%)",
+          "hsl(218 22% 48%)",
+          "hsl(218 22% 60%)",
+          "hsl(218 22% 72%)",
+          "hsl(218 19% 84%)",
+          "hsl(218 15% 95%)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 26%)",
+          "hsl(0 0% 37%)",
+          "hsl(0 0% 48%)",
+          "hsl(0 0% 60%)",
+          "hsl(0 0% 72%)",
+          "hsl(0 0% 84%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "hsl(220 23% 97%)",
+        "tonalRamp": [
+          "hsl(220 16% 15%)",
+          "hsl(220 20% 26%)",
+          "hsl(220 23% 37%)",
+          "hsl(220 23% 48%)",
+          "hsl(220 23% 60%)",
+          "hsl(220 23% 72%)",
+          "hsl(220 20% 84%)",
+          "hsl(220 16% 95%)"
+        ]
+      },
+      "paper-hover": {
+        "role": "neutral",
+        "displayName": "Paper Hover",
+        "canonical": "hsl(220 20% 94%)",
+        "tonalRamp": [
+          "hsl(220 14% 15%)",
+          "hsl(220 17% 26%)",
+          "hsl(220 20% 37%)",
+          "hsl(220 20% 48%)",
+          "hsl(220 20% 60%)",
+          "hsl(220 20% 72%)",
+          "hsl(220 17% 84%)",
+          "hsl(220 14% 95%)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "hsl(219 21% 85%)",
+        "tonalRamp": [
+          "hsl(219 15% 15%)",
+          "hsl(219 18% 26%)",
+          "hsl(219 21% 37%)",
+          "hsl(219 21% 48%)",
+          "hsl(219 21% 60%)",
+          "hsl(219 21% 72%)",
+          "hsl(219 18% 84%)",
+          "hsl(219 15% 95%)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "hsl(219 21% 72%)",
+        "tonalRamp": [
+          "hsl(219 15% 15%)",
+          "hsl(219 18% 26%)",
+          "hsl(219 21% 37%)",
+          "hsl(219 21% 48%)",
+          "hsl(219 21% 60%)",
+          "hsl(219 21% 72%)",
+          "hsl(219 18% 84%)",
+          "hsl(219 15% 95%)"
+        ]
+      },
+      "sticker-yellow": {
+        "role": "secondary",
+        "displayName": "Sticker Yellow",
+        "canonical": "hsl(46 100% 62%)",
+        "tonalRamp": [
+          "hsl(46 70% 15%)",
+          "hsl(46 85% 26%)",
+          "hsl(46 100% 37%)",
+          "hsl(46 100% 48%)",
+          "hsl(46 100% 60%)",
+          "hsl(46 100% 72%)",
+          "hsl(46 85% 84%)",
+          "hsl(46 70% 95%)"
+        ]
+      },
+      "against-blue": {
+        "role": "tertiary",
+        "displayName": "Against Blue",
+        "canonical": "hsl(221 69% 46%)",
+        "tonalRamp": [
+          "hsl(221 48% 15%)",
+          "hsl(221 59% 26%)",
+          "hsl(221 69% 37%)",
+          "hsl(221 69% 48%)",
+          "hsl(221 69% 60%)",
+          "hsl(221 69% 72%)",
+          "hsl(221 59% 84%)",
+          "hsl(221 48% 95%)"
+        ]
+      },
+      "error-red": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "hsl(0 68% 40%)",
+        "tonalRamp": [
+          "hsl(0 48% 15%)",
+          "hsl(0 58% 26%)",
+          "hsl(0 68% 37%)",
+          "hsl(0 68% 48%)",
+          "hsl(0 68% 60%)",
+          "hsl(0 68% 72%)",
+          "hsl(0 58% 84%)",
+          "hsl(0 48% 95%)"
+        ]
+      },
+      "grade-verified": {
+        "role": "tertiary",
+        "displayName": "Grade Verified",
+        "canonical": "hsl(150 61% 28%)",
+        "tonalRamp": [
+          "hsl(150 43% 15%)",
+          "hsl(150 52% 26%)",
+          "hsl(150 61% 37%)",
+          "hsl(150 61% 48%)",
+          "hsl(150 61% 60%)",
+          "hsl(150 61% 72%)",
+          "hsl(150 52% 84%)",
+          "hsl(150 43% 95%)"
+        ]
+      },
+      "grade-verified-tint": {
+        "role": "tertiary",
+        "displayName": "Grade Verified Tint",
+        "canonical": "hsl(145 42% 91%)",
+        "tonalRamp": [
+          "hsl(145 29% 15%)",
+          "hsl(145 36% 26%)",
+          "hsl(145 42% 37%)",
+          "hsl(145 42% 48%)",
+          "hsl(145 42% 60%)",
+          "hsl(145 42% 72%)",
+          "hsl(145 36% 84%)",
+          "hsl(145 29% 95%)"
+        ]
+      },
+      "grade-debated": {
+        "role": "tertiary",
+        "displayName": "Grade Up for debate",
+        "canonical": "hsl(39 100% 27%)",
+        "tonalRamp": [
+          "hsl(39 70% 15%)",
+          "hsl(39 85% 26%)",
+          "hsl(39 100% 37%)",
+          "hsl(39 100% 48%)",
+          "hsl(39 100% 60%)",
+          "hsl(39 100% 72%)",
+          "hsl(39 85% 84%)",
+          "hsl(39 70% 95%)"
+        ]
+      },
+      "grade-debated-tint": {
+        "role": "tertiary",
+        "displayName": "Grade Up for debate Tint",
+        "canonical": "hsl(41 86% 89%)",
+        "tonalRamp": [
+          "hsl(41 60% 15%)",
+          "hsl(41 73% 26%)",
+          "hsl(41 86% 37%)",
+          "hsl(41 86% 48%)",
+          "hsl(41 86% 60%)",
+          "hsl(41 86% 72%)",
+          "hsl(41 73% 84%)",
+          "hsl(41 60% 95%)"
+        ]
+      },
+      "grade-speculation": {
+        "role": "tertiary",
+        "displayName": "Grade Speculation",
+        "canonical": "hsl(266 46% 44%)",
+        "tonalRamp": [
+          "hsl(266 32% 15%)",
+          "hsl(266 39% 26%)",
+          "hsl(266 46% 37%)",
+          "hsl(266 46% 48%)",
+          "hsl(266 46% 60%)",
+          "hsl(266 46% 72%)",
+          "hsl(266 39% 84%)",
+          "hsl(266 32% 95%)"
+        ]
+      },
+      "grade-speculation-tint": {
+        "role": "tertiary",
+        "displayName": "Grade Speculation Tint",
+        "canonical": "hsl(266 57% 93%)",
+        "tonalRamp": [
+          "hsl(266 40% 15%)",
+          "hsl(266 48% 26%)",
+          "hsl(266 57% 37%)",
+          "hsl(266 57% 48%)",
+          "hsl(266 57% 60%)",
+          "hsl(266 57% 72%)",
+          "hsl(266 48% 84%)",
+          "hsl(266 40% 95%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home page heading only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The case title in the case band; 22px on a phone."
+      },
+      "headline-sm": {
+        "displayName": "Headline small",
+        "purpose": "The text of the selected claim."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Findings, reasons, running text; capped at 70ch to 90ch."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Table cells, secondary paragraphs, list-row findings."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Source lines, dates, counts, the disclaimer; in Ink Muted."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads, legends, counts; grade labels and stickers at weight 700."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "A quoted passage inside an exhibit; 18px on a phone. Quoted words only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sticker-lift",
+        "value": "0 2px 3px hsl(221 39% 11% / 0.18)",
+        "purpose": "Under the exhibit sticker only."
+      },
+      {
+        "name": "selected-row-ring",
+        "value": "inset 0 0 0 2px hsl(46 100% 62%)",
+        "purpose": "The selected claim row, over a 20% yellow wash."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-colors",
+        "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover and active changes on buttons, tabs, toggles and rows."
+      },
+      {
+        "name": "spin",
+        "value": "spin 1s linear infinite",
+        "purpose": "Loading indicator."
+      },
+      {
+        "name": "pulse",
+        "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "purpose": "Placeholder rows while the case list loads."
+      },
+      {
+        "name": "scroll-to-detail",
+        "value": "scrollIntoView smooth, below 1024px",
+        "purpose": "Choosing a claim on a phone scrolls to its exhibits."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container-max",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: paper ground, navy border.",
+      "html": "<button class=\"ds-btn\">Save as PDF</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; padding: 8px 12px; border-radius: 4px; border: 1px solid hsl(var(--primary, 221 51% 16%)); background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 221 39% 11%)); cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-btn:active { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy action: Share proof in the case band.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Share proof</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; padding: 8px 12px; border-radius: 4px; border: 1px solid hsl(var(--primary, 221 51% 16%)); background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 221 39% 11%)); cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-btn:active { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-primary { background: hsl(var(--primary, 221 51% 16%)); color: #fff; } .ds-btn-primary:hover, .ds-btn-primary:active { background: hsl(var(--primary, 221 51% 16%) / 0.9); }"
+    },
+    {
+      "name": "Sticker Button",
+      "kind": "button",
+      "refersTo": "button-sticker",
+      "description": "The one main action of a screen, and New in the bar.",
+      "html": "<button class=\"ds-btn ds-btn-sticker\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg> New</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; padding: 8px 12px; border-radius: 4px; border: 1px solid hsl(var(--primary, 221 51% 16%)); background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 221 39% 11%)); cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-btn:active { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-sticker { background: hsl(var(--sticker, 46 100% 62%)); border-color: hsl(var(--sticker, 46 100% 62%)); color: hsl(var(--foreground, 221 39% 11%)); } .ds-btn-sticker:hover, .ds-btn-sticker:active { background: hsl(var(--sticker, 46 100% 62%) / 0.85); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis action with a rule border.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Copy link</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; padding: 8px 12px; border-radius: 4px; border: 1px solid hsl(var(--primary, 221 51% 16%)); background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 221 39% 11%)); cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-btn:active { background: hsl(var(--secondary, 220 23% 97%)); } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-quiet { border-color: hsl(var(--border, 219 21% 85%)); font-weight: 500; color: hsl(var(--muted-foreground, 220 18% 35%)); } .ds-btn-quiet:hover, .ds-btn-quiet:active { border-color: hsl(var(--primary, 221 51% 16%)); color: hsl(var(--foreground, 221 39% 11%)); }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Text input; border turns blue on focus.",
+      "html": "<input class=\"ds-field\" placeholder=\"Name what you suspect\" />",
+      "css": ".ds-field { box-sizing: border-box; width: 100%; height: 40px; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 15px; padding: 0 12px; border-radius: 4px; border: 1px solid hsl(var(--input, 219 21% 72%)); background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 221 39% 11%)); outline: none; } .ds-field::placeholder { color: hsl(var(--muted-foreground, 220 18% 35%) / 0.8); } .ds-field:hover { border-color: hsl(var(--input, 219 21% 72%)); } .ds-field:focus, .ds-field:focus-visible { border-color: hsl(var(--link, 221 69% 46%)); } .ds-field:active { border-color: hsl(var(--link, 221 69% 46%)); }"
+    },
+    {
+      "name": "Grade Labels",
+      "kind": "chip",
+      "refersTo": "grade-badge-verified",
+      "description": "The three fixed grades as tinted tags.",
+      "html": "<span class=\"ds-grade ds-grade-verified\">Verified</span> <span class=\"ds-grade ds-grade-debated\">Up for debate</span> <span class=\"ds-grade ds-grade-speculation\">Speculation</span>",
+      "css": ".ds-grade { display: inline-block; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 2px 8px; border-radius: 2px; } .ds-grade-verified { color: hsl(var(--grade-verified, 150 61% 28%)); background: hsl(var(--grade-verified-tint, 145 42% 91%)); } .ds-grade-debated { color: hsl(var(--grade-debated, 39 100% 27%)); background: hsl(var(--grade-debated-tint, 41 86% 89%)); } .ds-grade-speculation { color: hsl(var(--grade-speculation, 266 46% 44%)); background: hsl(var(--grade-speculation-tint, 266 57% 93%)); }"
+    },
+    {
+      "name": "Exhibit",
+      "kind": "custom",
+      "refersTo": "exhibit",
+      "description": "One quoted source with a yellow sticker; backs the claim.",
+      "html": "<figure class=\"ds-exhibit\"><span class=\"ds-sticker\">Exhibit 1</span><blockquote>“The quoted passage from the source, in its own words.”</blockquote><figcaption><b>Title of the source, 1897</b><span>Author · Scanned original · Internet Archive</span><span class=\"ds-exhibit-check\">Wording confirmed on the page</span><a href=\"#\">Open the source</a></figcaption></figure>",
+      "css": ".ds-exhibit { position: relative; margin: 12px 0 0; max-width: 520px; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); background: hsl(var(--secondary, 220 23% 97%)); border: 1px solid hsl(var(--border, 219 21% 85%)); border-radius: 4px; padding: 24px 20px 16px; color: hsl(var(--foreground, 221 39% 11%)); } .ds-sticker { position: absolute; top: -10px; left: 16px; background: hsl(var(--sticker, 46 100% 62%)); color: hsl(var(--foreground, 221 39% 11%)); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; padding: 2px 12px; border-radius: 2px; box-shadow: 0 2px 3px hsl(var(--foreground, 221 39% 11%) / 0.18); } .ds-sticker-against { background: hsl(var(--link, 221 69% 46%)); color: #fff; } .ds-exhibit blockquote { margin: 0; font-family: var(--font-quote, 'Source Serif 4', Georgia, serif); font-size: 20px; line-height: 1.375; } .ds-exhibit figcaption { margin-top: 12px; display: grid; gap: 2px; font-size: 13.5px; color: hsl(var(--muted-foreground, 220 18% 35%)); } .ds-exhibit figcaption b { color: hsl(var(--foreground, 221 39% 11%)); } .ds-exhibit-check { margin-top: 4px; font-weight: 600; color: hsl(var(--grade-verified, 150 61% 28%)); } .ds-exhibit a { margin-top: 4px; font-weight: 600; color: hsl(var(--link, 221 69% 46%)); text-decoration: underline; text-underline-offset: 2px; } .ds-exhibit a:hover { text-decoration-thickness: 2px; } .ds-exhibit a:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Exhibit Against",
+      "kind": "custom",
+      "refersTo": "sticker-against",
+      "description": "A quoted source with a blue sticker; disputes the claim.",
+      "html": "<figure class=\"ds-exhibit\"><span class=\"ds-sticker ds-sticker-against\">Against 2</span><blockquote>“The quoted passage that disputes the claim.”</blockquote><figcaption><b>Title of the source, 2019</b><span>Author · Reporting</span><a href=\"#\">Open the source</a></figcaption></figure>",
+      "css": ".ds-exhibit { position: relative; margin: 12px 0 0; max-width: 520px; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); background: hsl(var(--secondary, 220 23% 97%)); border: 1px solid hsl(var(--border, 219 21% 85%)); border-radius: 4px; padding: 24px 20px 16px; color: hsl(var(--foreground, 221 39% 11%)); } .ds-sticker { position: absolute; top: -10px; left: 16px; background: hsl(var(--sticker, 46 100% 62%)); color: hsl(var(--foreground, 221 39% 11%)); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; padding: 2px 12px; border-radius: 2px; box-shadow: 0 2px 3px hsl(var(--foreground, 221 39% 11%) / 0.18); } .ds-sticker-against { background: hsl(var(--link, 221 69% 46%)); color: #fff; } .ds-exhibit blockquote { margin: 0; font-family: var(--font-quote, 'Source Serif 4', Georgia, serif); font-size: 20px; line-height: 1.375; } .ds-exhibit figcaption { margin-top: 12px; display: grid; gap: 2px; font-size: 13.5px; color: hsl(var(--muted-foreground, 220 18% 35%)); } .ds-exhibit figcaption b { color: hsl(var(--foreground, 221 39% 11%)); } .ds-exhibit-check { margin-top: 4px; font-weight: 600; color: hsl(var(--grade-verified, 150 61% 28%)); } .ds-exhibit a { margin-top: 4px; font-weight: 600; color: hsl(var(--link, 221 69% 46%)); text-decoration: underline; text-underline-offset: 2px; } .ds-exhibit a:hover { text-decoration-thickness: 2px; } .ds-exhibit a:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Claims Table",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Claims with number, grade and exhibit count; the selected row is ringed in yellow.",
+      "html": "<div class=\"ds-claims\"><table><thead><tr><th class=\"ds-num\">No.</th><th>Claim</th><th>Grade</th><th class=\"ds-num\">Exhibits</th></tr></thead><tbody><tr class=\"ds-on\" tabindex=\"0\"><td class=\"ds-num\">1</td><td>The first claim, stated plainly.</td><td><span class=\"ds-grade ds-grade-verified\">Verified</span></td><td class=\"ds-num\">3</td></tr><tr tabindex=\"0\"><td class=\"ds-num\">2</td><td>A second claim that is contested.</td><td><span class=\"ds-grade ds-grade-debated\">Up for debate</span></td><td class=\"ds-num\">2</td></tr></tbody></table></div>",
+      "css": ".ds-grade { display: inline-block; white-space: nowrap; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 2px 8px; border-radius: 2px; } .ds-grade-verified { color: hsl(var(--grade-verified, 150 61% 28%)); background: hsl(var(--grade-verified-tint, 145 42% 91%)); } .ds-grade-debated { color: hsl(var(--grade-debated, 39 100% 27%)); background: hsl(var(--grade-debated-tint, 41 86% 89%)); } .ds-grade-speculation { color: hsl(var(--grade-speculation, 266 46% 44%)); background: hsl(var(--grade-speculation-tint, 266 57% 93%)); } .ds-claims { font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); background: hsl(var(--card, 0 0% 100%)); border: 1px solid hsl(var(--border, 219 21% 85%)); border-radius: 4px; overflow: hidden; color: hsl(var(--foreground, 221 39% 11%)); } .ds-claims table { width: 100%; border-collapse: collapse; font-size: 14.5px; } .ds-claims th { text-align: left; font-size: 12.5px; line-height: 1.3; font-weight: 600; color: hsl(var(--muted-foreground, 220 18% 35%)); padding: 10px 12px; border-bottom: 1px solid hsl(var(--border, 219 21% 85%)); } .ds-claims td { padding: 12px; vertical-align: top; border-bottom: 1px solid hsl(var(--border, 219 21% 85%) / 0.7); } .ds-claims tbody tr:last-child td { border-bottom: 0; } .ds-claims .ds-num { text-align: right; width: 1px; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground, 220 18% 35%)); } .ds-claims tbody tr { cursor: pointer; } .ds-claims tbody tr:hover, .ds-claims tbody tr:active { background: hsl(var(--secondary, 220 23% 97%)); } .ds-claims tbody tr:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-claims tbody tr.ds-on { background: hsl(var(--sticker, 46 100% 62%) / 0.2); box-shadow: inset 0 0 0 2px hsl(var(--sticker, 46 100% 62%)); }"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "section-tab",
+      "description": "The navy bar with the sections of a case; the active tab has a yellow bar beneath.",
+      "html": "<nav class=\"ds-bar\"><span class=\"ds-bar-name\">PatternDecoder</span><button class=\"ds-tab ds-tab-on\">Findings <span>6</span></button><button class=\"ds-tab\">Documents <span>9</span></button><button class=\"ds-tab\">Connections <span>12</span></button></nav>",
+      "css": ".ds-bar { display: flex; align-items: stretch; gap: 4px; min-height: 56px; padding: 0 24px; font-family: var(--font-body, 'Archivo', ui-sans-serif, system-ui, sans-serif); background: hsl(var(--primary, 221 51% 16%)); color: #fff; } .ds-bar-name { display: flex; align-items: center; margin-right: 20px; font-size: 17px; font-weight: 700; } .ds-tab { display: flex; align-items: center; gap: 6px; white-space: nowrap; font: inherit; font-size: 15px; padding: 10px 12px; background: none; border: solid transparent; border-width: 3px 0; color: hsl(0 0% 100% / 0.75); cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-tab span { font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: 0.7; } .ds-tab:hover, .ds-tab:active { color: #fff; } .ds-tab:focus-visible { outline: 2px solid hsl(var(--link, 221 69% 46%)); outline-offset: 2px; } .ds-tab-on { color: #fff; font-weight: 600; border-bottom-color: hsl(var(--sticker, 46 100% 62%)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Exhibit Binder",
+    "overview": "A case is a binder of exhibits laid open on a desk. White paper panels sit on a cool grey desk under a navy bar, everything is written in black ink, and each quoted source carries a sticker on its top edge the way a court exhibit does. The reader sees the finding, picks a claim from a table, and reads the quotes that back or dispute it with their sources. The interface is a working tool: tables, tabs, bordered panels, plain labels.\n\nColour is rationed so that it always means something. Yellow marks an exhibit, the current selection and the main action. Blue marks evidence against, and links. Green, ochre and violet belong to the three grades and appear as tinted labels. Nothing else is coloured. The serif face is reserved for words someone else wrote: quotations are set in Source Serif 4, and the interface speaks in Archivo.\n\nThe system rejects the dark conspiracy-board look the app had before, and the dashboard of stat tiles. It is a light theme only; no dark variant is built.",
+    "keyCharacteristics": [
+      "White panels with 1px borders on a cool grey ground; depth comes from tone and borders, not shadow.",
+      "One navy bar, sticky, holding the name, the section tabs of a case and the yellow New button.",
+      "One loud colour, sticker yellow, on exhibits, the selected row and the main action.",
+      "Quotations in serif at 18 to 20px, larger than the interface text around them.",
+      "Grades shown as small tinted labels with fixed names, never softened or hidden.",
+      "Two panes on a computer (claims table, selected claim), stacked on a phone."
+    ],
+    "rules": [
+      {
+        "name": "The One Sticker Rule",
+        "body": "Yellow is the only loud colour. It marks an exhibit, the thing currently selected, or the one main action on screen. If a yellow element is none of those three, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blue Means Against Rule",
+        "body": "A blue sticker always means evidence that disputes the claim. Blue elsewhere is a link or a focus state, never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Grade Colours Are Taken Rule",
+        "body": "Green, ochre and violet belong to Verified, Up for debate and Speculation. They are not available for status, charts of other things, or emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quoted Words Rule",
+        "body": "Serif is for words taken from a source, wrapped in quotation marks. Interface text, headings and the app's own summaries are never set in serif.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sticker Caps Rule",
+        "body": "Uppercase with wide tracking appears on exhibit stickers and exhibit number tags, where it imitates a printed label. All other labels are sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sticker Is The Only Lifted Thing Rule",
+        "body": "The one soft shadow in the system sits under the exhibit sticker. Nothing else is raised off the paper.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put every quoted passage in an Exhibit with its sticker, its source line and its wording check.",
+      "Do keep yellow to exhibits, the current selection and the one main action; give it Ink text.",
+      "Do use a blue sticker for evidence against a claim, next to the yellow ones, in the same list.",
+      "Do show a grade as its tinted label with the fixed name: Verified, Up for debate, Speculation.",
+      "Do separate layers with Desk Grey, Paper, Paper Shade and 1px Rule borders.",
+      "Do keep corners at 4px for containers and controls, 2px for stickers and tags.",
+      "Do cap running text at 70ch to 90ch and use tabular figures for counts.",
+      "Do make two-pane layouts stack below 1024px, with the same content and actions on a phone."
+    ],
+    "donts": [
+      "Don't bring back the dark conspiracy-board look, or any dark theme.",
+      "Don't summarise a case as a row of stat tiles.",
+      "Don't set interface text, headings or the app's own summaries in Source Serif 4.",
+      "Don't add drop shadows to panels, buttons, menus or the map; the sticker lift is the only one.",
+      "Don't use green, ochre or violet for anything other than the three grades.",
+      "Don't use uppercase tracked labels outside exhibit stickers and exhibit number tags.",
+      "Don't add a second loud colour, gradients or glass effects.",
+      "Don't round corners past 4px on containers and controls."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "d52787c3eafc652f9e0f96b0ec1dccdd9cd0d63faa170534f2c4ac9728ed6287"
+  }
+}
