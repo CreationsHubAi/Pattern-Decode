@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, GeoJSON, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { feature } from "topojson-client";
+import landShapes from "world-atlas/land-110m.json";
 import "leaflet/dist/leaflet.css";
 import GradeBadge from "./GradeBadge";
 import { gradeColor } from "@/lib/grades";
@@ -7,6 +9,9 @@ import { gradeColor } from "@/lib/grades";
 const TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 const CREDIT =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Coastlines drawn from a bundled file, so the map still reads as a map if the tiles cannot load.
+const LAND = feature(landShapes, landShapes.objects.land);
+const LAND_STYLE = { color: "hsl(var(--border))", weight: 1, fillColor: "hsl(var(--muted-foreground))", fillOpacity: 0.12 };
 const DASH = { verified: undefined, debated: "8 6", speculation: "2 7" };
 
 function FitToPlaces({ points }) {
@@ -49,6 +54,7 @@ export default function WorldMap({ record }) {
           className="h-full w-full"
           style={{ background: "hsl(var(--card))" }}
         >
+          <GeoJSON data={LAND} style={LAND_STYLE} interactive={false} />
           <TileLayer attribution={CREDIT} url={TILES} />
           <FitToPlaces points={points} />
           {routes.map((route, index) => {
