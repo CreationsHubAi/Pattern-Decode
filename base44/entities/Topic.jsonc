@@ -29,7 +29,7 @@
     },
     "claims": {
       "type": "array",
-      "description": "id, text, role (theory, record), inferred, standing (established, conflicted, rejected, lead), note, reason, supports, disputes, would_settle",
+      "description": "id, text, role (theory, record), inferred, standing (established, conflicted, rejected, lead), note, reason, supports, disputes, would_settle, case_for (argument, points of text, kind fact|reasoning|gap, docs): the argument for the claim, which never affects standing",
       "items": { "type": "object", "additionalProperties": true }
     },
     "comparisons": { "type": "array", "items": { "type": "object", "additionalProperties": true } },

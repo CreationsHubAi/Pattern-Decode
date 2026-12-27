@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, Check, FileText, MapPin, PlusCircle, Quote, Telescope, X } from "lucide-react";
 import { Out, StandingChip, Tag, Tone } from "@/components/Bits";
 import { ENTITY, KIND, STANDING, byId, sourceFrom } from "@/lib/standing";
+import { CasePoints } from "@/components/topic/Claims";
 
 function Stat({ value, label, tone }) {
   return (
@@ -84,6 +85,13 @@ function ClaimBody({ topic, claim, onSelect }) {
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-primary"><Telescope className="h-4 w-4" aria-hidden="true" /> What would settle it</div>
           <p className="mt-1 text-[13.5px] leading-relaxed">{claim.would_settle}</p>
         </div>
+      ) : null}
+      {claim.case_for ? (
+        <Group title="The case for it">
+          {claim.case_for.argument ? <p className="text-[14px] leading-relaxed">{claim.case_for.argument}</p> : null}
+          <CasePoints topic={topic} points={claim.case_for.points} onSelect={onSelect} />
+          <p className="text-xs text-muted-foreground">An argument to test. It does not change where the claim stands.</p>
+        </Group>
       ) : null}
       {(claim.supports || []).length ? <Group title="Sources that back it" count={claim.supports.length}><SourceRows topic={topic} ids={claim.supports} onSelect={onSelect} /></Group> : null}
       {(claim.disputes || []).length ? <Group title="Sources that dispute it" count={claim.disputes.length}><SourceRows topic={topic} ids={claim.disputes} onSelect={onSelect} /></Group> : null}

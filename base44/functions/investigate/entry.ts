@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, LENSES, LENS_TEXT,
+  CASE_KINDS, CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, LENSES, LENS_TEXT,
   assemble, excerpts, hostOf, htmlToText, mergeDocuments, slugify, text,
 } from '../../shared/topic.ts';
 import {
@@ -104,6 +104,20 @@ const CASE_SCHEMA = {
           supports: ref,
           disputes: ref,
           would_settle: { type: 'string' },
+          case_for: {
+            type: 'object',
+            properties: {
+              argument: { type: 'string' },
+              points: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { text: { type: 'string' }, kind: { type: 'string', enum: CASE_KINDS }, docs: ref },
+                  required: ['text', 'kind'],
+                },
+              },
+            },
+          },
         },
         required: ['text', 'role', 'inferred', 'reason'],
       },
@@ -297,6 +311,7 @@ Return:
    - "reason": one or two sentences on what the documents say about it.
    - "supports": ids of the documents that state or directly back it. "disputes": ids of the documents that cut against it. Leave both empty rather than stretch a document.
    - "would_settle": the specific record that would settle it one way or the other.
+   - "case_for" (theory claims only): the strongest honest case that this claim is true, argued the way a sharp researcher who believes it would argue it. "argument": 2 to 4 sentences of step-by-step reasoning from what is recorded to why the claim could be true. "points": 2 to 5 steps of that reasoning, each { "text", "kind", "docs" }. kind "fact" is something a document above states (give its ids in "docs"); kind "reasoning" is a logical step, a question of who benefits, a pattern or a precedent; kind "gap" is something the established account leaves unexplained, a record that should exist and is missing, or an inconsistency. Lean into the claim: do not hedge, rebut or water it down here, that is done elsewhere. But never invent a fact, a quote, a date or a document: anything not in the documents above must be kind "reasoning" or "gap".
    Do not give a claim a grade or a verdict: where each claim stands is worked out afterwards from the documents you list.
 2. "comparisons": every place where two of the documents say different things about the same fact. This is the heart of the case. For each: "title", side "a" and side "b" as { "doc": id, "quote": words copied exactly from one of that document's passages above }, "conflict" (what exactly differs), and "ordinary_explanation" (the most mundane way both could be true or one could be mistaken: different dates, a rebuilt structure, a loose summary, a translation, a typo). Always give the ordinary explanation; leave it empty only if there is none.
 3. "where_it_stands": two or three sentences on which parts of the theory the documents bear out, which they contradict and which they leave open. This is where things stand today, not a final verdict: write it so the reader wants to keep looking. "summary": 120 to 180 words of plain analytical prose. "other_side": the strongest case against the theory, 60 to 120 words, stated fairly. "open_questions": up to 5 things still unanswered, each naming the record that would answer it. "leads": up to 5 concrete next steps for someone researching this: an archive to request, a named file, a person's testimony, a document series to read.
