@@ -1,6 +1,6 @@
 // Everything that touches the network, shared by the backend functions: opening pages, checking
 // quotations against them, and looking up footage and photographs.
-import { htmlToText, normalize, quoteFound, safeUrl, text, videoRef } from './topic.ts';
+import { gettyId, hostOf, htmlToText, normalize, postRef, postToken, quoteFound, safeUrl, text, videoRef } from './topic.ts';
 
 export const AGENT = { 'User-Agent': 'Truth/4.0 (document research tool)' };
 
@@ -59,6 +59,7 @@ export function words(value: unknown) {
 // Opens each web page and keeps only the quotations that are really on it.
 export async function checkDocument(doc: any) {
   if (doc.origin !== 'web') return;
+  if (postRef(doc.url)) return await checkPost(doc);
   try {
     const response = await get(doc.url, 9000, { Accept: 'text/html,application/xhtml+xml,text/plain' });
     if (response.status === 404 || response.status === 410) {
@@ -85,6 +86,60 @@ export async function checkDocument(doc: any) {
   } catch {
     doc.status = 'blocked';
   }
+}
+
+// An X (Twitter) post cannot be opened like a page, so its words and pictures are read from the
+// public embed service, with a public mirror as a second try.
+export async function readPost(url: string) {
+  const ref = postRef(url);
+  if (!ref) return null;
+  try {
+    const response = await get(`https://cdn.syndication.twimg.com/tweet-result?id=${ref.id}&token=${postToken(ref.id)}&lang=en`, 6000, { Accept: 'application/json' });
+    const post = response.ok ? await response.json() : null;
+    if (post?.text) {
+      const media = Array.isArray(post.mediaDetails) ? post.mediaDetails : [];
+      return {
+        text: text(post.text, 1200),
+        author: text(post.user?.screen_name ? `${post.user?.name || ''} (@${post.user.screen_name})` : '', 120),
+        date: text(post.created_at, 10),
+        photos: media.filter((m: any) => m?.type === 'photo').map((m: any) => safeUrl(m.media_url_https)).filter(Boolean),
+      };
+    }
+  } catch {
+    // Falls through to the mirror.
+  }
+  try {
+    const response = await get(`https://api.fxtwitter.com/${ref.user}/status/${ref.id}`, 6000, { Accept: 'application/json' });
+    const post = response.ok ? (await response.json())?.tweet : null;
+    if (!post?.text) return null;
+    const stamp = Number(post.created_timestamp);
+    return {
+      text: text(post.text, 1200),
+      author: text(post.author?.screen_name ? `${post.author?.name || ''} (@${post.author.screen_name})` : '', 120),
+      date: stamp ? new Date(stamp * 1000).toISOString().slice(0, 10) : '',
+      photos: (Array.isArray(post.media?.photos) ? post.media.photos : []).map((m: any) => safeUrl(m?.url)).filter(Boolean),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function checkPost(doc: any) {
+  const post = await readPost(doc.url);
+  if (!post) {
+    doc.status = 'blocked';
+    return;
+  }
+  doc.status = 'ok';
+  doc.image = post.photos[0] || '';
+  doc.author = doc.author || post.author;
+  doc.date = doc.date || post.date;
+  const quoted = doc.passages.length > 0;
+  doc.passages = doc.passages
+    .map((p: any) => ({ ...p, check: quoteFound(p.text, post.text) ? 'found' : 'not_found' }))
+    .filter((p: any) => p.check === 'found');
+  // A post added with no quotation is recorded in its own words.
+  if (!quoted) doc.passages = [{ text: text(post.text, 600), locator: 'post', check: 'found' }];
 }
 
 const GRAPHIC = /\b(killed|kills|dead|death|deaths|bodies|body|massacre|corpse|wounded|bloody|execution|airstrike|air strike|bombing|shot)\b/i;
@@ -216,6 +271,154 @@ export async function commonsImages(terms: string, limit = 12) {
         description: plain(meta.ImageDescription?.value, 300),
         license: plain(meta.LicenseShortName?.value, 40),
         origin: 'commons',
+      };
+    })
+    .filter(Boolean);
+}
+
+const PICTURE = /^image\/(jpeg|png|gif|webp|avif)/;
+
+async function isPicture(url: string) {
+  try {
+    const response = await get(url, 5000, { Accept: 'image/*' });
+    const type = (response.headers.get('content-type') || '').toLowerCase();
+    await response.body?.cancel().catch(() => {});
+    return response.ok && PICTURE.test(type);
+  } catch {
+    return false;
+  }
+}
+
+// The picture a page shows, when the page can be opened.
+async function pagePicture(url: string) {
+  try {
+    const response = await get(url, 7000, { Accept: 'text/html,application/xhtml+xml,image/*' });
+    if (response.status === 404 || response.status === 410) return { gone: true, picture: '' };
+    const type = (response.headers.get('content-type') || '').toLowerCase();
+    if (response.ok && PICTURE.test(type)) {
+      await response.body?.cancel().catch(() => {});
+      return { gone: false, picture: url };
+    }
+    if (!response.ok || !/html/.test(type)) return { gone: false, picture: '' };
+    return { gone: false, picture: pageImage(await readText(response, 400_000), url) };
+  } catch {
+    return { gone: false, picture: '' };
+  }
+}
+
+// A photograph found anywhere on the web is kept only if it can be traced: the page it is on has
+// to exist and a picture has to be really there. Posts on X and Getty Images pages are read
+// through those sites' own embed services. Nothing here is free to reuse unless the page says so.
+export async function checkImage(raw: any) {
+  const url = safeUrl(raw?.url);
+  if (!url) return null;
+  const base = {
+    url,
+    file: '',
+    thumb: '',
+    title: text(raw.title, 200),
+    credit: text(raw.credit, 120) || hostOf(url),
+    date: text(raw.date, 40),
+    description: text(raw.shows, 300),
+    license: 'Rights reserved',
+    origin: 'web',
+  };
+
+  if (postRef(url)) {
+    const post = await readPost(url);
+    if (!post?.photos.length) return null;
+    return {
+      ...base,
+      file: post.photos[0],
+      thumb: post.photos[0],
+      title: base.title || text(post.text, 120),
+      credit: post.author || base.credit,
+      date: post.date || base.date,
+      description: text(`Posted on X: "${post.text}"`, 300),
+    };
+  }
+
+  const getty = gettyId(url);
+  if (getty) {
+    try {
+      const response = await get(`https://embed.gettyimages.com/oembed?url=${encodeURIComponent(`http://gty.im/${getty}`)}`, 6000, { Accept: 'application/json' });
+      const meta = response.ok ? await response.json() : null;
+      const thumb = safeUrl(meta?.thumbnail_url);
+      if (thumb) {
+        const { picture } = await pagePicture(url);
+        return {
+          ...base,
+          file: picture || thumb,
+          thumb,
+          title: text(meta.title, 200) || base.title,
+          credit: text([meta.photographer, meta.collection, 'Getty Images'].filter(Boolean).join(' / '), 120),
+          description: text(meta.caption, 300) || base.description,
+        };
+      }
+    } catch {
+      // Falls through to opening the page like any other.
+    }
+  }
+
+  if (!base.title) return null;
+  const { gone, picture } = await pagePicture(url);
+  if (gone) return null;
+  const direct = safeUrl(raw?.image_url);
+  const file = picture || (direct && (await isPicture(direct)) ? direct : '');
+  return file ? { ...base, file, thumb: file } : null;
+}
+
+const CC: Record<string, string> = { cc0: 'CC0', pdm: 'Public domain' };
+
+// Openly licensed photographs from Openverse, which indexes Flickr, museums and libraries.
+export async function openverseImages(terms: string, limit = 8) {
+  const query = words(terms);
+  if (!query) return [];
+  const response = await get(`https://api.openverse.org/v1/images/?format=json&page_size=${limit}&q=${encodeURIComponent(query)}`, 9000, { Accept: 'application/json' });
+  if (!response.ok) return [];
+  const results = (await response.json())?.results;
+  return (Array.isArray(results) ? results : [])
+    .map((item: any) => {
+      if (!item?.url || !item?.foreign_landing_url || !item?.title) return null;
+      const license = String(item.license || '').toLowerCase();
+      return {
+        url: item.foreign_landing_url,
+        file: item.url,
+        thumb: item.thumbnail || item.url,
+        title: text(item.title, 200),
+        credit: text(item.creator, 120) || hostOf(String(item.foreign_landing_url)),
+        date: '',
+        description: '',
+        license: text(CC[license] || (license ? `CC ${license.toUpperCase()} ${item.license_version || ''}` : ''), 40),
+        origin: 'openverse',
+      };
+    })
+    .filter(Boolean);
+}
+
+// Historical photographs, prints and postcards from the Library of Congress.
+export async function locImages(terms: string, limit = 8) {
+  const query = words(terms);
+  if (!query) return [];
+  const response = await get(`https://www.loc.gov/photos/?fo=json&at=results&c=${limit}&q=${encodeURIComponent(query)}`, 9000, { Accept: 'application/json' });
+  if (!response.ok) return [];
+  const results = (await response.json())?.results;
+  return (Array.isArray(results) ? results : [])
+    .map((item: any) => {
+      // The first address is a 150-pixel thumbnail; an item with nothing larger is not online.
+      const sizes = (Array.isArray(item?.image_url) ? item.image_url : []).map((u: unknown) => String(u).replace(/#.*$/, ''));
+      if (sizes.length < 2 || !item?.url || !item?.title || item.access_restricted) return null;
+      const creator = text(item.item?.creators?.[0]?.title, 80);
+      return {
+        url: item.url,
+        file: sizes[sizes.length - 1],
+        thumb: sizes[1],
+        title: text(item.title, 200),
+        credit: creator ? `${creator}, Library of Congress` : 'Library of Congress',
+        date: text(item.date, 40),
+        description: text((Array.isArray(item.description) ? item.description : []).join(' '), 300),
+        license: '',
+        origin: 'loc',
       };
     })
     .filter(Boolean);

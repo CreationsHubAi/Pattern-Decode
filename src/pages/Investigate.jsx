@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Archive, Check, CircleAlert, Film, Image as ImageIcon, Scale, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Archive, Check, CircleAlert, Film, Globe, Image as ImageIcon, MessagesSquare, Scale, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
 import TopBar from "@/components/shell/TopBar";
 import { Spinner } from "@/components/Bits";
 import { investigateStep } from "@/lib/topicApi";
@@ -9,9 +9,11 @@ import { investigateStep } from "@/lib/topicApi";
 const LANES = [
   { id: "for", label: "The case for", icon: ThumbsUp, hint: "Records the theory rests on" },
   { id: "against", label: "The case against", icon: ThumbsDown, hint: "The established account" },
+  { id: "social", label: "Posts and threads", icon: MessagesSquare, hint: "X, Reddit, forums and blogs" },
   { id: "archive", label: "Scanned originals", icon: Archive, hint: "Books and reports from the time" },
   { id: "footage", label: "Footage", icon: Film, hint: "Video with a known origin" },
-  { id: "images", label: "Photographs", icon: ImageIcon, hint: "Free to reuse, with credit" },
+  { id: "images", label: "Archive photos", icon: ImageIcon, hint: "Commons, Openverse, Library of Congress" },
+  { id: "webimages", label: "Photos across the web", icon: Globe, hint: "X, Getty Images, the press, collections" },
 ];
 
 const STAGES = [
@@ -181,7 +183,7 @@ export default function Investigate() {
             </AnimatePresence>
 
             {stage !== "plan" ? (
-              <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {LANES.map((lane, index) => (
                   <motion.div key={lane.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}>
                     <Lane lane={lane} state={lanes[lane.id]} />

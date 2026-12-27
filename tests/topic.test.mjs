@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assemble, attach, countStandings, dateKey, excerpts, htmlToText, mergeDocuments, quoteFound, restand, safeUrl, slugify, standing, videoRef, weight,
+  assemble, attach, countStandings, dateKey, excerpts, gettyId, htmlToText, mergeDocuments, mergeImages, postRef, postToken, quoteFound, restand, safeUrl, slugify,
+  standing, videoRef, weight,
 } from '../base44/shared/topic.ts';
+import { checkDocument, checkImage, locImages, openverseImages } from '../base44/shared/fetch.ts';
 import { SAMPLE_TOPIC } from '../src/lib/sampleTopic.js';
 import { dateNumbers, gematria, findMatches } from '../src/lib/patterns.js';
 
@@ -222,4 +224,120 @@ test('date numerology and shared numbers', () => {
   const hit = matches.find((m) => m.items.some((i) => i.id === 'a') && m.items.some((i) => i.id === 'b'));
   assert.ok(hit, 'two names with the same letters share a value');
   assert.ok(matches.every((m) => new Set(m.items.map((i) => i.id)).size >= 2));
+});
+
+// ---- Photographs from across the web ------------------------------------------------------
+
+test('an X post and a Getty Images page are recognised by their address', () => {
+  assert.deepEqual(postRef('https://x.com/someone/status/1349129669258448897?s=20'), { user: 'someone', id: '1349129669258448897' });
+  assert.deepEqual(postRef('https://mobile.twitter.com/someone/status/1349129669258448897/photo/1'), { user: 'someone', id: '1349129669258448897' });
+  assert.equal(postRef('https://x.com/someone'), null);
+  assert.equal(postRef('https://example.org/someone/status/1349129669258448897'), null);
+  assert.equal(postToken('1349129669258448897'), '39qeyy97t9x');
+  assert.equal(gettyId('https://www.gettyimages.com/detail/news-photo/workers-clear-mud-from-a-street-news-photo/74917285'), '74917285');
+  assert.equal(gettyId('https://www.gettyimages.co.uk/detail/74917285'), '74917285');
+  assert.equal(gettyId('https://www.gettyimages.com/photos/mud-flood'), '');
+  assert.equal(gettyId('https://example.org/detail/74917285'), '');
+});
+
+test('photographs are merged in turn, and the same picture or page counts once', () => {
+  const photo = (n, over = {}) => ({ url: `https://site${n}.example.org/p`, file: `https://img.example.org/${n}.jpg`, title: `Photo ${n}`, origin: 'web', ...over });
+  const merged = mergeImages([
+    [photo(1), photo(2), photo(3)],
+    [photo(4, { origin: 'loc' }), photo(1, { title: 'Same page again' }), photo(5, { file: 'https://img.example.org/2.jpg' })],
+    [photo(6, { file: 'javascript:alert(1)' }), photo(7, { title: '' }), photo(8, { origin: 'made-up' })],
+  ]);
+  assert.deepEqual(merged.map((m) => m.title), ['Photo 1', 'Photo 4', 'Photo 2', 'Photo 3', 'Photo 8']);
+  assert.equal(merged[1].origin, 'loc');
+  assert.equal(merged[4].origin, 'web');
+  assert.equal(merged[0].thumb, merged[0].file);
+  assert.equal(mergeImages([[photo(1), photo(2), photo(3)]], 2).length, 2);
+});
+
+// The network is replaced by a table of addresses, so only the tracing rules are tested.
+async function withWeb(pages, work) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const hit = Object.entries(pages).find(([start]) => String(url).startsWith(start));
+    if (!hit) return new Response('', { status: 404 });
+    const [, page] = hit;
+    return new Response(typeof page.body === 'string' ? page.body : JSON.stringify(page.body), { status: page.status || 200, headers: { 'content-type': page.type || 'application/json' } });
+  };
+  try {
+    return await work();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test('a web photograph is kept only when it can be traced to its page', async () => {
+  const post = { text: 'Digging out the lower floor on Main Street', created_at: '2021-01-12T23:02:33.000Z', user: { name: 'Local History', screen_name: 'localhistory' }, mediaDetails: [{ type: 'photo', media_url_https: 'https://pbs.twimg.com/media/abc.jpg' }] };
+  await withWeb({
+    'https://cdn.syndication.twimg.com/tweet-result?id=1349129669258448897': { body: post },
+    'https://embed.gettyimages.com/oembed': { body: { title: 'Street regrade', caption: 'Workers raise the street.', photographer: 'A. Photographer', collection: 'Archive Photos', thumbnail_url: 'https://media.gettyimages.com/id/74917285/photo/x.jpg?s=170x170' } },
+    'https://news.example.org/story': { type: 'text/html', body: '<html><head><meta property="og:image" content="/lead.jpg"></head></html>' },
+    'https://bare.example.org/page': { type: 'text/html', body: '<html><body>No picture here</body></html>' },
+    'https://cdn.example.org/real.jpg': { type: 'image/jpeg', body: 'x' },
+    'https://cdn.example.org/not-a-picture': { type: 'text/html', body: 'x' },
+  }, async () => {
+    const fromX = await checkImage({ url: 'https://x.com/localhistory/status/1349129669258448897', title: 'Excavated lower floor' });
+    assert.equal(fromX.file, 'https://pbs.twimg.com/media/abc.jpg');
+    assert.equal(fromX.credit, 'Local History (@localhistory)');
+    assert.equal(fromX.date, '2021-01-12');
+    assert.equal(fromX.license, 'Rights reserved');
+
+    const fromGetty = await checkImage({ url: 'https://www.gettyimages.com/detail/news-photo/street-regrade/74917285', title: 'A street' });
+    assert.equal(fromGetty.thumb, 'https://media.gettyimages.com/id/74917285/photo/x.jpg?s=170x170');
+    assert.equal(fromGetty.credit, 'A. Photographer / Archive Photos / Getty Images');
+    assert.equal(fromGetty.description, 'Workers raise the street.');
+
+    const fromPage = await checkImage({ url: 'https://news.example.org/story', title: 'Lead picture' });
+    assert.equal(fromPage.file, 'https://news.example.org/lead.jpg');
+
+    const direct = await checkImage({ url: 'https://bare.example.org/page', title: 'Linked picture', image_url: 'https://cdn.example.org/real.jpg' });
+    assert.equal(direct.file, 'https://cdn.example.org/real.jpg');
+
+    assert.equal(await checkImage({ url: 'https://bare.example.org/page', title: 'No picture', image_url: 'https://cdn.example.org/not-a-picture' }), null);
+    assert.equal(await checkImage({ url: 'https://gone.example.org/page', title: 'Dead page', image_url: 'https://cdn.example.org/real.jpg' }), null);
+    assert.equal(await checkImage({ url: 'https://x.com/nobody/status/1111111111111111111', title: 'Missing post' }), null);
+  });
+});
+
+test('an X post is checked against its own words', async () => {
+  const post = { text: 'The first floor of the courthouse was filled in when the street was raised in 1889.', created_at: '2020-05-01T10:00:00.000Z', user: { name: 'Archive', screen_name: 'cityarchive' }, mediaDetails: [] };
+  await withWeb({ 'https://cdn.syndication.twimg.com/tweet-result?id=1349129669258448897': { body: post } }, async () => {
+    const quoted = { origin: 'web', url: 'https://x.com/cityarchive/status/1349129669258448897', author: '', date: '', passages: [{ text: 'filled in when the street was raised in 1889' }, { text: 'a great flood of mud buried the city' }] };
+    await checkDocument(quoted);
+    assert.equal(quoted.status, 'ok');
+    assert.deepEqual(quoted.passages.map((p) => p.check), ['found']);
+    assert.equal(quoted.author, 'Archive (@cityarchive)');
+
+    const bare = { origin: 'web', url: 'https://x.com/cityarchive/status/1349129669258448897', passages: [] };
+    await checkDocument(bare);
+    assert.equal(bare.passages[0].text, post.text);
+
+    const missing = { origin: 'web', url: 'https://x.com/cityarchive/status/2222222222222222222', passages: [] };
+    await checkDocument(missing);
+    assert.equal(missing.status, 'blocked');
+  });
+});
+
+test('open archives are read into the same shape', async () => {
+  await withWeb({
+    'https://api.openverse.org/v1/images/': { body: { results: [{ title: 'Regrade', url: 'https://live.staticflickr.com/1/a.jpg', thumbnail: 'https://api.openverse.org/v1/images/1/thumb/', foreign_landing_url: 'https://www.flickr.com/photos/1/2', creator: 'someone', license: 'by-nc', license_version: '2.0' }, { title: 'No page' }] } },
+    'https://www.loc.gov/photos/': { body: { results: [
+      { title: 'Results of a regrade', date: '1909', url: 'https://www.loc.gov/item/2024693820/', image_url: ['https://tile.loc.gov/a_150px.jpg#h=97&w=150', 'https://tile.loc.gov/ar.jpg#h=413&w=640', 'https://tile.loc.gov/av.jpg#h=660&w=1024'], item: { creators: [{ title: 'Romans Photographic Co.' }] } },
+      { title: 'Not online', url: 'https://www.loc.gov/item/1/', image_url: ['https://tile.loc.gov/b_150px.jpg'] },
+    ] } },
+  }, async () => {
+    const open = await openverseImages('street regrade');
+    assert.equal(open.length, 1);
+    assert.equal(open[0].license, 'CC BY-NC 2.0');
+    assert.equal(open[0].url, 'https://www.flickr.com/photos/1/2');
+    const loc = await locImages('street regrade');
+    assert.equal(loc.length, 1);
+    assert.equal(loc[0].file, 'https://tile.loc.gov/av.jpg');
+    assert.equal(loc[0].thumb, 'https://tile.loc.gov/ar.jpg');
+    assert.equal(loc[0].credit, 'Romans Photographic Co., Library of Congress');
+  });
 });

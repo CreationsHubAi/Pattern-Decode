@@ -172,7 +172,7 @@ export function excerpts(body: string, words: string[], max = 4, width = 420, mi
 // ---- Documents and footage ---------------------------------------------------------------
 
 // Merge what the searches found into one numbered list; the same page found twice is one source.
-export function mergeDocuments(groups: any[][], limit = 24): any[] {
+export function mergeDocuments(groups: any[][], limit = 30): any[] {
   const byKey = new Map<string, any>();
   // Take from each search in turn, so the case against is never crowded out by the case for.
   const longest = Math.max(0, ...groups.map((group) => list(group).length));
@@ -240,6 +240,70 @@ export function videoRef(url: string): { provider: string; id: string } {
     // Falls through to an ordinary link.
   }
   return { provider: 'link', id: '' };
+}
+
+// An X (Twitter) post: who posted it and its number. Null for any other address.
+export function postRef(url: string): { user: string; id: string } | null {
+  try {
+    const u = new URL(url);
+    if (!/^(mobile\.)?(x|twitter)\.com$/.test(hostOf(url))) return null;
+    const path = u.pathname.match(/^\/(?:i\/web|([A-Za-z0-9_]{1,15}))\/status(?:es)?\/(\d{5,25})(?:\/|$)/);
+    return path ? { user: path[1] || 'i', id: path[2] } : null;
+  } catch {
+    return null;
+  }
+}
+
+// The key X's public embed service expects alongside a post's number.
+export function postToken(id: string): string {
+  return ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
+}
+
+// The asset number of a Getty Images picture page, or an empty string.
+export function gettyId(url: string): string {
+  try {
+    const u = new URL(url);
+    const host = hostOf(url);
+    if (host === 'gty.im') return u.pathname.match(/^\/(\d{6,12})\/?$/)?.[1] || '';
+    if (!/(^|\.)gettyimages\.[a-z.]{2,6}$/.test(host)) return '';
+    return u.pathname.match(/^\/detail\/(?:.*\/)?(\d{6,12})\/?$/)?.[1] || '';
+  } catch {
+    return '';
+  }
+}
+
+export const IMAGE_ORIGINS = ['commons', 'openverse', 'loc', 'web', 'source', 'contributed'];
+
+// Merge the photographs the searches found into one list, taking from each search in turn so no
+// one source crowds out the others. The same picture, or the same page, found twice is one photo.
+export function mergeImages(groups: any[][], limit = 40): any[] {
+  const out: any[] = [];
+  const seen = new Set<string>();
+  const longest = Math.max(0, ...groups.map((group) => list(group).length));
+  for (let i = 0; i < longest && out.length < limit; i += 1) {
+    for (const group of groups) {
+      const raw = list(group)[i];
+      const url = safeUrl(raw?.url);
+      const file = safeUrl(raw?.file);
+      const title = text(raw?.title, 200);
+      if (!url || !file || !title || out.length >= limit) continue;
+      if (seen.has(urlKey(url)) || seen.has(urlKey(file))) continue;
+      seen.add(urlKey(url));
+      seen.add(urlKey(file));
+      out.push({
+        url,
+        file,
+        thumb: safeUrl(raw.thumb) || file,
+        title,
+        credit: text(raw.credit, 120),
+        date: text(raw.date, 40),
+        description: text(raw.description, 300),
+        license: text(raw.license, 40),
+        origin: oneOf(raw.origin, IMAGE_ORIGINS, 'web'),
+      });
+    }
+  }
+  return out;
 }
 
 function idOr(value: unknown): string {

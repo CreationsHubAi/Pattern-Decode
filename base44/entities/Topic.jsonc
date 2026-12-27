@@ -15,6 +15,8 @@
     "draft_archive": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "draft_videos": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "draft_images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_social": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_web_images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "summary": { "type": "string" },
     "where_it_stands": { "type": "string", "description": "What the sources bear out, contradict and leave open, today" },
     "origin": { "type": "string" },
@@ -39,7 +41,11 @@
     "places": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "routes": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "videos": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
-    "images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "images": {
+      "type": "array",
+      "description": "id, url (the page), file, thumb, title, credit, date, description, license, origin (commons, openverse, loc, web, source, contributed), source",
+      "items": { "type": "object", "additionalProperties": true }
+    },
     "counts": { "type": "object", "additionalProperties": true, "description": "Claims by standing" },
     "contributions": {
       "type": "array",
