@@ -2,9 +2,13 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, EyeOff, FileText, Film, Image as ImageIcon, Images, Play, Upload, X } from "lucide-react";
 import { Empty, Out, PageTitle, Tag, Tone } from "@/components/Bits";
-import { FOOTAGE, KIND, byId, sourceFrom } from "@/lib/standing";
+import { FOOTAGE, KIND, byId, imageFrom, sourceFrom } from "@/lib/standing";
 
 function Photo({ image, onOpen, index }) {
+  const [broken, setBroken] = useState(false);
+  const from = imageFrom(image);
+  // A picture its site will not serve any more is left out rather than shown as a gap.
+  if (broken) return null;
   return (
     <motion.button
       type="button"
@@ -15,8 +19,9 @@ function Photo({ image, onOpen, index }) {
       transition={{ delay: Math.min(index, 8) * 0.03 }}
       className="panel group overflow-hidden text-left"
     >
-      <div className="aspect-[4/3] overflow-hidden bg-muted">
-        <img src={image.thumb || image.file} alt={image.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <img src={image.thumb || image.file} alt={image.title} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+        {from ? <span className="absolute bottom-2 left-2 max-w-[85%] truncate rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white">{from}</span> : null}
       </div>
       <div className="p-3">
         <div className="line-clamp-2 text-[13px] font-medium leading-snug">{image.title}</div>
@@ -128,7 +133,8 @@ export default function Evidence({ topic, onSelect }) {
 
       {show("photos") && images.length ? (
         <section className="mt-8">
-          <h3 className="eyebrow mb-3">Photos ({images.length})</h3>
+          <h3 className="eyebrow mb-1">Photos ({images.length})</h3>
+          <p className="mb-3 text-[13px] text-muted-foreground">A photograph shows what was in front of the camera, not when, where or why. Each one links to the page it was found on: read the caption there, and check who owns it before reusing one marked “Rights reserved”.</p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {images.map((image, index) => <Photo key={image.id} image={image} onOpen={setOpen} index={index} />)}
           </div>
@@ -165,11 +171,11 @@ export default function Evidence({ topic, onSelect }) {
               <div className="flex items-start justify-between gap-3 border-b border-border p-4">
                 <div className="min-w-0">
                   <h3 className="text-[15px] font-semibold leading-snug">{open.title}</h3>
-                  <div className="mt-0.5 text-xs text-muted-foreground">{[open.credit, open.date, open.license].filter(Boolean).join(" · ")}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{[imageFrom(open), open.credit, open.date, open.license].filter((part, i, all) => part && all.indexOf(part) === i).join(" · ")}</div>
                 </div>
                 <button type="button" onClick={() => setOpen(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-muted" aria-label="Close"><X className="h-5 w-5" /></button>
               </div>
-              <div className="min-h-0 flex-1 overflow-auto bg-muted"><img src={open.file} alt={open.title} className="mx-auto max-h-[62vh] w-auto object-contain" /></div>
+              <div className="min-h-0 flex-1 overflow-auto bg-muted"><img src={open.file} alt={open.title} referrerPolicy="no-referrer" className="mx-auto max-h-[62vh] w-auto object-contain" /></div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border p-4">
                 {open.description ? <p className="w-full text-[13px] leading-relaxed text-muted-foreground">{open.description}</p> : null}
                 <Out href={open.url}>Where it comes from</Out>

@@ -1,16 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
   CLAIM_ROLES, DOC_KINDS, ENTITY_TYPES, FOOTAGE, LENSES, LENS_TEXT,
-  assemble, excerpts, hostOf, htmlToText, mergeDocuments, slugify, text,
+  assemble, excerpts, hostOf, htmlToText, mergeDocuments, mergeImages, slugify, text,
 } from '../../shared/topic.ts';
 import {
-  RULES, ask, checkDocument, checkVideo, commonsImages, commonsVideos, get, inBatches, isGraphic, readText, rows, signedIn, words,
+  RULES, ask, checkDocument, checkImage, checkVideo, commonsImages, commonsVideos, get, inBatches, isGraphic, locImages, openverseImages,
+  readText, rows, signedIn, words,
 } from '../../shared/fetch.ts';
 
 // One topic, built in steps the page calls one after another so the reader can watch it grow:
 //   start    turn the theory into a neutral question and search terms; reuse the topic if it exists
-//   gather   five searches run side by side: the case for, the case against, scanned originals
-//            from the Internet Archive, footage, and photographs
+//   gather   seven searches run side by side: the case for, the case against, what is being
+//            posted about it (X, Reddit, forums), scanned originals from the Internet Archive,
+//            footage, photographs from open archives (Wikimedia Commons, Openverse, the Library
+//            of Congress), and photographs from anywhere on the web (X, picture agencies such as
+//            Getty Images, the press, local collections)
 //   check    open every page and keep only the quotations that are really on it
 //   weigh    split the theory into its claims, compare the sources, set each claim's standing
 // Each step saves to the Topic record, so the sources weighed are the ones the server checked.
@@ -54,6 +58,7 @@ const PLAN_SCHEMA = {
     footage_terms: { type: 'string' },
     wants_footage: { type: 'boolean' },
     image_terms: { type: 'string' },
+    image_queries: { type: 'array', items: { type: 'string' } },
     same_as: { type: 'string' },
   },
   required: ['question', 'key_terms'],
@@ -79,6 +84,28 @@ const FOOTAGE_SCHEMA = {
     },
   },
   required: ['videos'],
+};
+
+const IMAGES_SCHEMA = {
+  type: 'object',
+  properties: {
+    images: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          url: { type: 'string' },
+          image_url: { type: 'string' },
+          title: { type: 'string' },
+          credit: { type: 'string' },
+          date: { type: 'string' },
+          shows: { type: 'string' },
+        },
+        required: ['url', 'title'],
+      },
+    },
+  },
+  required: ['images'],
 };
 
 const ref = { type: 'array', items: { type: 'string' } };
@@ -223,14 +250,17 @@ Prepare the search. Return:
 - "footage_terms": 2 to 4 words for finding video of the subject.
 - "wants_footage": true if video evidence matters here (events that were filmed: wars, protests, disasters, speeches, hearings).
 - "image_terms": 2 to 4 words for finding photographs of the people, places, objects or documents involved.
+- "image_queries": 2 to 4 picture searches, 3 to 6 plain words each, describing the specific photographs that would bear on the theory: the scenes its proponents point to as visual evidence, and the scenes the record would show if the ordinary explanation is right. Describe what is in the frame (for a theory about buried buildings: "building excavation mud lower floors", "street regrading raised sidewalk 1900"), not the theory's name.
 - "same_as": if one of the topics below is about the SAME theory (the same subject and the same claim, however it is worded), its id; otherwise an empty string. A related but different theory is not the same.
 
 EXISTING TOPICS:
 ${JSON.stringify(existing)}`;
 }
 
-function gatherPrompt(question: string, query: string, lens: string, side: 'for' | 'against') {
-  const want = side === 'for'
+function gatherPrompt(question: string, query: string, lens: string, side: 'for' | 'against' | 'social') {
+  const want = side === 'social'
+    ? `where the theory is argued in public: the most-shared and most-cited posts, threads and videos about it, by its proponents AND by the people answering them, on X (Twitter), Reddit, YouTube, Facebook, Telegram, TikTok, Substack, forums and personal blogs. Search those sites by name. Prefer posts that show something (a photograph, a scan, a map, a document) or make a specific, checkable statement over posts that only assert. Give each post's own address (for X, the link to the single post), the account or author, and the date. Their "kind" is social for a post or thread and commentary for a blog or newsletter.`
+    : side === 'for'
     ? `the documents that the conspiracy theory rests on, and the ORIGINAL records closest to the events: documents from the time (reports, minutes, memos, contracts, letters, court filings, declassified files, inquiry transcripts, official statistics), and first-hand reporting. Prefer the original document over an article about it. Include the earliest dated statement of the theory you can find (who first made it, where and when) and the evidence its best-known proponents cite. If any part of the theory has since been admitted, declassified or established by an inquiry or court, find that record.`
     : `the established account and the strongest evidence AGAINST the conspiracy theory: what official bodies, courts, scientists, historians and investigators say; primary records that contradict the theory; independent checks of it (other countries, rival institutions, later re-investigations); fact-checks of it; and the ordinary explanations for whatever looks strange.`;
   return `You are gathering documents for an investigator. Use live web search.
@@ -259,6 +289,33 @@ THE QUESTION BEING TESTED: ${question}
 
 Return up to 8 videos. Prefer footage whose origin is known: news agencies and broadcasters, UN bodies, courts and official hearings, human-rights organisations, open-source verification teams, and archives. Include footage that supports the theory and footage that cuts against it.
 For each: "url" (the video's own page: a YouTube watch link, an archive.org item, a Wikimedia Commons file, or the publisher's page), "title", "publisher", "date", "shows" (one sentence: what is visible, where and when, according to the publisher), and "graphic": true if it shows death, injury or bodies.
+
+${RULES}
+
+Return only the JSON object.`;
+}
+
+// Photographs from anywhere on the web. Two searches: what people are sharing, and what picture
+// agencies, the press and collections hold.
+function imagesPrompt(question: string, query: string, scenes: string[], where: 'shared' | 'published') {
+  const places = where === 'shared'
+    ? `where people share them: posts on X (Twitter), Reddit threads, Facebook groups, Pinterest, Flickr, Instagram, forums and blogs. Search those sites by name. These are the pictures the theory's proponents point to and the pictures others post in answer.`
+    : `where they are published and kept: picture agencies (Getty Images, Alamy, AP, Reuters, Shutterstock editorial, Bridgeman), newspapers and magazines, museums, city and university archives, historical societies and local-history sites. Search those sites by name. These are the pictures with a caption, a date and a photographer.`;
+  return `Use live web search to find PHOTOGRAPHS that bear on this conspiracy theory.
+
+THE THEORY, IN THE RESEARCHER'S WORDS: "${query}"
+THE QUESTION BEING TESTED: ${question}
+THE SCENES TO LOOK FOR: ${scenes.join('; ')}
+
+Look ${places}
+
+Return up to 10 photographs that actually show one of those scenes. A photograph of something else on the same subject is not wanted. For each:
+- "url": the address of the page the photograph is on: the single post, the agency's page for that one picture, or the article. Not a search page, a board or a home page.
+- "image_url": the direct address of the picture file, if the page gives one.
+- "title": a plain caption, under 15 words, of what is in the frame.
+- "credit": the photographer, agency, collection or account it comes from.
+- "date": when it was taken, if the page says; otherwise empty.
+- "shows": one sentence on what the page says the photograph shows, where and when. Report the page's own caption, and say whose caption it is. If the page gives no place or date, say that.
 
 ${RULES}
 
@@ -351,8 +408,10 @@ async function archiveDocuments(queries: string[], terms: string[]) {
 }
 
 
-const PARTS = ['for', 'against', 'archive', 'footage', 'images'];
-const DRAFTS = { draft_for: [], draft_against: [], draft_archive: [], draft_videos: [], draft_images: [] };
+const PARTS = ['for', 'against', 'social', 'archive', 'footage', 'images', 'webimages'];
+const DRAFTS = { draft_for: [], draft_against: [], draft_social: [], draft_archive: [], draft_videos: [], draft_images: [], draft_web_images: [] };
+
+const FROM: Record<string, string> = { archive: 'Internet Archive', commons: 'Wikimedia Commons', openverse: 'Openverse', loc: 'Library of Congress' };
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
@@ -360,7 +419,7 @@ const fail = (error: string, status: number) => Response.json({ error }, { statu
 function preview(items: any[]) {
   return items.slice(0, 12).map((item) => ({
     title: text(item?.title, 120),
-    from: item?.origin === 'archive' ? 'Internet Archive' : item?.origin === 'commons' ? 'Wikimedia Commons' : hostOf(String(item?.url || '')),
+    from: FROM[item?.origin] || hostOf(String(item?.url || '')),
     thumb: text(item?.thumb, 700),
   })).filter((item) => item.title);
 }
@@ -391,6 +450,7 @@ async function start(base44: any, user: any, body: any) {
       archive_queries: (Array.isArray(plan?.archive_queries) ? plan.archive_queries : []).map(words).filter(Boolean).slice(0, 3),
       footage_terms: words(plan?.footage_terms) || terms.slice(0, 3).join(' '),
       image_terms: words(plan?.image_terms) || terms.slice(0, 3).join(' '),
+      image_queries: (Array.isArray(plan?.image_queries) ? plan.image_queries : []).map(words).filter(Boolean).slice(0, 4),
       wants_footage: plan?.wants_footage === true || lens === 'media',
     },
     ...DRAFTS,
@@ -402,7 +462,7 @@ async function start(base44: any, user: any, body: any) {
 async function gather(base44: any, topic: any, part: string) {
   const topics = base44.asServiceRole.entities.Topic;
   const { title: query, question, lens, plan } = topic;
-  if (part === 'for' || part === 'against') {
+  if (part === 'for' || part === 'against' || part === 'social') {
     const found = await ask(base44, gatherPrompt(question, query, lens, part), DOCS_SCHEMA, true);
     const documents = (Array.isArray(found?.documents) ? found.documents : []).slice(0, 10);
     await topics.update(topic.id, { [`draft_${part}`]: documents });
@@ -427,26 +487,45 @@ async function gather(base44: any, topic: any, part: string) {
     await topics.update(topic.id, { draft_videos: videos });
     return Response.json({ part, found: preview(videos) });
   }
-  const images = await commonsImages(plan?.image_terms || '');
+  const subject = plan?.image_terms || '';
+  const scenes: string[] = [...new Set([...(plan?.image_queries || []), subject].filter(Boolean))].slice(0, 4);
+  if (part === 'webimages') {
+    const asked = await Promise.allSettled((['shared', 'published'] as const).map((where) => ask(base44, imagesPrompt(question, query, scenes, where), IMAGES_SCHEMA, true)));
+    const candidates = asked.map((a) => (a.status === 'fulfilled' && Array.isArray(a.value?.images) ? a.value.images.slice(0, 10) : []));
+    // Every picture is traced to its page; then one list, taking from each search in turn.
+    const checked = await Promise.all(candidates.map((found) => inBatches(found, 10, checkImage)));
+    const images = mergeImages(checked.map((found) => found.filter(Boolean)), 20);
+    await topics.update(topic.id, { draft_web_images: images });
+    return Response.json({ part, found: preview(images) });
+  }
+  // Open archives: the subject itself, then each scene the theory turns on.
+  const lookups = [subject, ...scenes.filter((scene) => scene !== subject)].filter(Boolean).slice(0, 4);
+  const found = await Promise.allSettled([
+    ...lookups.map((terms, i) => commonsImages(terms, i ? 6 : 12)),
+    ...lookups.map((terms) => openverseImages(terms)),
+    ...lookups.map((terms) => locImages(terms)),
+  ]);
+  const images = mergeImages(found.map((f) => (f.status === 'fulfilled' ? f.value : [])), 30);
   await topics.update(topic.id, { draft_images: images });
   return Response.json({ part, found: preview(images) });
 }
 
 // Opens every page found and keeps only the quotations that are really on it.
 async function check(base44: any, topic: any) {
-  const documents = mergeDocuments([topic.draft_archive || [], topic.draft_for || [], topic.draft_against || []]);
-  await inBatches(documents, 6, checkDocument);
+  const documents = mergeDocuments([topic.draft_archive || [], topic.draft_for || [], topic.draft_against || [], topic.draft_social || []]);
+  await inBatches(documents, 8, checkDocument);
   const sources = documents.filter((d) => d.status !== 'dead').map((d, i) => ({ ...d, id: `d${i + 1}` }));
   if (sources.length < 2) {
     await base44.asServiceRole.entities.Topic.update(topic.id, { status: 'failed' });
     return fail('Too few sources could be found for that. Try naming the place, the people or the year.', 502);
   }
   const videos = (topic.draft_videos || []).map((v: any, i: number) => ({ ...v, id: `v${i + 1}`, graphic: v.graphic || isGraphic(`${v.title} ${v.shows}`) }));
-  // Photographs: the free ones found for the subject, then the picture each source page carries.
+  // Photographs: those found across the web and in the open archives, turn about, then the
+  // picture each source page carries.
   const images = [
-    ...(topic.draft_images || []),
+    ...mergeImages([topic.draft_web_images || [], topic.draft_images || []], 40),
     ...sources.filter((d) => d.image).map((d) => ({ url: d.url, file: d.image, thumb: d.image, title: d.title, credit: d.author || hostOf(d.url), date: d.date, description: '', license: '', origin: 'source', source: d.id })),
-  ].slice(0, 30).map((image: any, i: number) => ({ ...image, id: `i${i + 1}` }));
+  ].slice(0, 50).map((image: any, i: number) => ({ ...image, id: `i${i + 1}` }));
   await base44.asServiceRole.entities.Topic.update(topic.id, { sources, videos, images, ...DRAFTS });
   return Response.json({
     sources: sources.map((d) => ({ id: d.id, title: d.title, from: d.origin === 'archive' ? 'Internet Archive' : hostOf(d.url), status: d.status, confirmed: d.passages.filter((p: any) => p.check === 'found').length })),

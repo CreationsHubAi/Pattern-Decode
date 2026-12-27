@@ -56,4 +56,13 @@ export function sourceFrom(doc) {
   return hostOf(doc.url);
 }
 
+const IMAGE_FROM = { commons: "Wikimedia Commons", openverse: "Openverse", loc: "Library of Congress" };
+
+// Where a photograph was found: the archive it came from, or the site it is on.
+export function imageFrom(image) {
+  if (!image) return "";
+  if (image.origin === "contributed") return "Contributed";
+  return IMAGE_FROM[image.origin] || hostOf(image.url);
+}
+
 export const byId = (items, id) => (items || []).find((item) => item.id === id) || null;
