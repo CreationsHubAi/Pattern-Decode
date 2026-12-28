@@ -45,13 +45,11 @@ base44 dev --remote
 
 ## Publish Your Changes
 
-After pushing your changes to git, open the Base44 dashboard and publish the app:
+The Base44 app is **not** connected to this repository: merging here does not change the app. The app's code lives on Base44, and changes have to be carried across in both directions.
 
-```bash
-base44 dashboard open
-```
-
-This repo syncs to Base44 through git, so publish from the dashboard rather than `base44 deploy` — a CLI deploy ships your local tree directly, bypassing the sync, and the deployed state silently diverges from the repo.
+- To ship a change made here, apply the same files to the app on Base44 (through the Base44 editor or its file tools), save a checkpoint, then publish from the dashboard.
+- If the app is changed on Base44 directly, copy those files back here so the two do not drift apart.
+- Base44's own GitHub connection would make this automatic, but it needs the app owner's GitHub account connected in Base44 and a default branch named `main`.
 
 ## Docs & Support
 

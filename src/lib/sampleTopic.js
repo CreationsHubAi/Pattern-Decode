@@ -624,3 +624,60 @@ export const SAMPLE_TOPIC = {
     "lead": 3
   }
 };
+
+// The case for each of the theory's claims, written by hand from the same three sources. It is
+// an argument, not evidence, and no standing depends on it.
+const CASE_FOR = {
+  c1: {
+    argument: "A guidebook printed for visitors in 1897 had no reason to exaggerate the walls: it describes the other main buildings as staff on frame and names the Parthenon as the exception. The museum that runs the building today says the same brick walls are still inside it. When a source from the time and the present owner agree, the simplest reading is that it was brick.",
+    points: [
+      { kind: "fact", text: "The 1897 handbook says the other main buildings were finished in staff on heavy frame, and treats the Parthenon separately.", docs: ["d1"] },
+      { kind: "fact", text: "The museum says the brick walls of the 1897 building were kept and built into the present one.", docs: ["d3"] },
+      { kind: "reasoning", text: "Walls that could be kept and reused more than twenty years later were not flimsy to begin with." },
+    ],
+  },
+  c2: {
+    argument: "Fire was the great fear of every exposition, and this building held borrowed art. The state archive says brick was added specifically to keep fire from the artwork. If the organizers built it to resist fire, they were building for more than one summer's show.",
+    points: [
+      { kind: "fact", text: "The state archive says the structure was fortified with bricks to prevent fire from destroying the artwork inside.", docs: ["d2"] },
+      { kind: "fact", text: "A building-supply notice in the 1897 handbook lists fire clay and fire brick beside the plaster it says was in use on the Parthenon.", docs: ["d1"] },
+      { kind: "reasoning", text: "Nobody pays for fire protection on a building they expect to pull down in six months unless what is inside matters more than the building." },
+    ],
+  },
+  c6: {
+    argument: "Today's short description puts plaster and wood first and brick last, and stresses that the building was temporary. Yet the brick is the part that survived and is still standing. A summary that leads with the materials that failed, and not the ones that lasted, leaves readers with a weaker building in mind than the one that was built.",
+    points: [
+      { kind: "fact", text: "The museum describes the Parthenon as made of plaster, wood and brick, and built to be temporary.", docs: ["d3"] },
+      { kind: "fact", text: "The same page says the brick walls were retained in the reconstruction.", docs: ["d3"] },
+      { kind: "gap", text: "No source found here says how thick the brick walls were, or how much of the structure was brick and how much was frame." },
+      { kind: "reasoning", text: "It was the plaster skin that decayed. A building is not usually judged by its coating." },
+    ],
+  },
+  c7: {
+    argument: "The building was designed around the fear of fire, and then within a generation the original was gone and a new one stood in its place. Fires destroyed many exposition buildings of that era. A fire would explain both why the city had to act in 1920 and why the replacement was made of concrete.",
+    points: [
+      { kind: "fact", text: "Brick was added in 1897 to protect the artwork from fire.", docs: ["d2"] },
+      { kind: "fact", text: "The museum says that in 1920 the city was forced to choose between tearing it down and rebuilding it in lasting materials.", docs: ["d3"] },
+      { kind: "gap", text: "No inspection report, photograph or city record from 1898 to 1920 was found here showing what condition the building was actually in." },
+      { kind: "reasoning", text: "\"Forced to a permanent solution\" is strong wording for slow decay that had been visible for years." },
+    ],
+  },
+  c8: {
+    argument: "The building was a full-size copy of a stone temple. If the walls were solid enough to keep for the rebuild, the question of what they were faced with in 1897 is a fair one, and stone is what the design called for.",
+    points: [
+      { kind: "fact", text: "The state archive calls it a near-perfect replica of the temple in Athens.", docs: ["d2"] },
+      { kind: "gap", text: "None of the three sources gives a full specification of the 1897 walls and their facing." },
+      { kind: "reasoning", text: "A replica meant to be near-perfect would be finished to look like the marble original, so accounts of a stone building are what one would expect from people who saw it." },
+    ],
+  },
+  c9: {
+    argument: "The description of the building has shifted over time in one direction: from brick, steel and glass in 1897 to plaster, wood and brick today. Each change makes the original sound less permanent, which makes the decision to replace it sound more necessary. When every revision helps the same story, it is reasonable to ask whether that is chance.",
+    points: [
+      { kind: "fact", text: "The 1897 handbook singles the Parthenon out from the staff-on-frame buildings around it.", docs: ["d1"] },
+      { kind: "fact", text: "The museum's present account lists plaster and wood before brick and stresses that it was temporary.", docs: ["d3"] },
+      { kind: "reasoning", text: "The body that tells the history today is the successor of the body that decided to rebuild, so it has a stake in that decision looking sound." },
+      { kind: "gap", text: "The Park Board's own minutes and reports on the 1920 decision were not among the sources found." },
+    ],
+  },
+};
+for (const claim of SAMPLE_TOPIC.claims) if (CASE_FOR[claim.id]) claim.case_for = CASE_FOR[claim.id];

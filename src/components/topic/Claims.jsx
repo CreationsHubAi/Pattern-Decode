@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Compass, HelpCircle, Scale } from "lucide-react";
+import { Compass, FileText, HelpCircle, Lightbulb, Scale, SearchX, Sparkles } from "lucide-react";
 import { PageTitle, StandingChip, Tag } from "@/components/Bits";
 import { STANDING, STANDING_ORDER, byId, sourceFrom, toneColor } from "@/lib/standing";
 
@@ -31,6 +31,77 @@ function ClaimCard({ claim, onSelect, index }) {
   );
 }
 
+export const CASE_KIND = {
+  fact: { label: "On the record", icon: FileText, tone: "established" },
+  reasoning: { label: "Reasoning", icon: Lightbulb, tone: "lead" },
+  gap: { label: "Unexplained", icon: SearchX, tone: "conflicted" },
+};
+
+// The steps of an argument, each marked as a recorded fact, a step of reasoning or a gap.
+export function CasePoints({ topic, points, onSelect }) {
+  return (
+    <ol className="space-y-2">
+      {(points || []).map((point, index) => {
+        const kind = CASE_KIND[point.kind] || CASE_KIND.reasoning;
+        return (
+          <li key={index} className="flex gap-3 rounded-xl border border-border bg-card p-3">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ color: toneColor(kind.tone), background: `hsl(var(--st-${kind.tone}) / 0.12)` }}>
+              <kind.icon className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: toneColor(kind.tone) }}>{kind.label}</div>
+              <p className="mt-0.5 text-[13.5px] leading-relaxed">{point.text}</p>
+              {(point.docs || []).length ? (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {point.docs.map((id) => {
+                    const doc = byId(topic.sources, id);
+                    return doc ? (
+                      <button key={id} type="button" onClick={(event) => { event.stopPropagation(); onSelect({ type: "source", id }); }} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/40 hover:text-primary">
+                        <FileText className="h-3 w-3 shrink-0" aria-hidden="true" /> <span className="truncate">{sourceFrom(doc)}{doc.date ? `, ${doc.date}` : ""}</span>
+                      </button>
+                    ) : null;
+                  })}
+                </div>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function CaseCard({ topic, claim, onSelect, index }) {
+  const against = (claim.disputes || []).length;
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ delay: Math.min(index, 6) * 0.05 }}
+      className="panel overflow-hidden"
+    >
+      <div className="flex items-start justify-between gap-3 border-b border-border bg-muted/40 px-5 py-4">
+        <h3 className="text-[16px] font-semibold leading-snug">{claim.text}</h3>
+        <StandingChip standing={claim.standing} />
+      </div>
+      <div className="p-5">
+        {claim.case_for.argument ? <p className="text-[15px] leading-[1.7]">{claim.case_for.argument}</p> : null}
+        {(claim.case_for.points || []).length ? (
+          <div className="mt-4">
+            <div className="eyebrow mb-2">The reasoning, step by step</div>
+            <CasePoints topic={topic} points={claim.case_for.points} onSelect={onSelect} />
+          </div>
+        ) : null}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[13px]">
+          <span className="text-muted-foreground">{against ? `${against} source${against === 1 ? "" : "s"} cut against this.` : "No source found so far cuts against this."}{claim.would_settle ? ` What would settle it: ${claim.would_settle}` : ""}</span>
+          <button type="button" onClick={() => onSelect({ type: "claim", id: claim.id })} className="font-medium text-primary hover:underline">See all the evidence</button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 function Side({ topic, side, onSelect }) {
   const doc = byId(topic.sources, side.doc);
   return (
@@ -45,6 +116,8 @@ function Side({ topic, side, onSelect }) {
 // standing moves whenever a source is added.
 export default function Claims({ topic, onSelect }) {
   const [filter, setFilter] = useState("all");
+  const [view, setView] = useState("standing");
+  const argued = (topic.claims || []).filter((c) => c.case_for);
   const counts = topic.counts || {};
   const claims = (topic.claims || []).filter((c) => filter === "all" || c.standing === filter);
   const theory = claims.filter((c) => c.role === "theory");
@@ -57,6 +130,28 @@ export default function Claims({ topic, onSelect }) {
         where its sources put it today, and moves when a new source is added. Nothing here is a final verdict.
       </PageTitle>
 
+      {argued.length ? (
+        <div className="mt-5 inline-flex rounded-full border border-border bg-muted p-1" role="tablist" aria-label="How to read the claims">
+          {[["standing", "Where they stand", Scale], ["case", "The case for the theory", Sparkles]].map(([id, label, Icon]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors ${view === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
+              <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {view === "case" ? (
+        <section className="mt-6">
+          <p className="rounded-xl border border-st-lead/30 bg-st-lead/10 px-4 py-3 text-[13.5px] leading-relaxed">
+            <span className="font-semibold text-st-lead">Thinking it through.</span> This is each claim argued at its strongest: what is on the record, the reasoning that connects it, and what the official account leaves unexplained. Every step is marked as one of those three. It is an argument to test, so it does not change where a claim stands, and the evidence against is one click away.
+          </p>
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            {argued.map((claim, index) => <CaseCard key={claim.id} topic={topic} claim={claim} onSelect={onSelect} index={index} />)}
+          </div>
+        </section>
+      ) : null}
+
+      {view === "standing" ? <>
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {STANDING_ORDER.map((key, index) => {
           const meta = STANDING[key];
@@ -140,6 +235,7 @@ export default function Claims({ topic, onSelect }) {
           </section>
         ) : null}
       </div>
+      </> : null}
     </div>
   );
 }

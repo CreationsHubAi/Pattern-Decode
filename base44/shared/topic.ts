@@ -383,6 +383,24 @@ function coordinates(raw: any): { lat: number; lng: number } | null {
   return { lat, lng };
 }
 
+export const CASE_KINDS = ['fact', 'reasoning', 'gap'];
+
+// The strongest honest argument that a claim is true. It is an argument, not evidence: it never
+// enters `standing`. A step may only be called a recorded fact if it cites a document we hold;
+// otherwise it is shown as reasoning.
+export function caseFor(raw: any, cited: (value: unknown) => string[]) {
+  const points = list(raw?.points)
+    .filter((p) => text(p?.text, 400))
+    .slice(0, 6)
+    .map((p) => {
+      const docs = cited(p.docs);
+      const kind = oneOf(p.kind, CASE_KINDS, 'reasoning');
+      return { text: text(p.text, 400), kind: kind === 'fact' && !docs.length ? 'reasoning' : kind, docs };
+    });
+  const argument = text(raw?.argument, 700);
+  return argument || points.length ? { argument, points } : null;
+}
+
 export function assemble(raw: any, docs: any[], videos: any[]) {
   const docIds = new Set(docs.map((d) => d.id));
   const cited = (value: unknown) => [...new Set(list(value).map(String))].filter((id) => docIds.has(id));
@@ -401,6 +419,7 @@ export function assemble(raw: any, docs: any[], videos: any[]) {
         supports,
         disputes: cited(c.disputes).filter((id) => !supports.includes(id)),
         would_settle: text(c.would_settle, 300),
+        case_for: caseFor(c.case_for, cited),
       };
       return { ...claim, ...standing(claim, docs) };
     });
