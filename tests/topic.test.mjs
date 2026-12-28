@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  caseFor,
   assemble, attach, countStandings, dateKey, excerpts, extend, gettyId, htmlToText, mergeDocuments, mergeImages, postRef, postToken, quoteFound, restand, safeUrl, slugify,
   standing, videoRef, weight,
 } from '../base44/shared/topic.ts';
@@ -224,6 +225,32 @@ test('date numerology and shared numbers', () => {
   const hit = matches.find((m) => m.items.some((i) => i.id === 'a') && m.items.some((i) => i.id === 'b'));
   assert.ok(hit, 'two names with the same letters share a value');
   assert.ok(matches.every((m) => new Set(m.items.map((i) => i.id)).size >= 2));
+});
+
+test('the case for a claim is an argument, never evidence', () => {
+  const docs = [doc('d1', { kind: 'primary' }), doc('d2')];
+  const cited = (ids) => (ids || []).filter((id) => ['d1', 'd2'].includes(id));
+  const out = caseFor({
+    argument: 'a',
+    points: [
+      { text: 'stated', kind: 'fact', docs: ['d1', 'd9'] },
+      { text: 'a fact with no document behind it', kind: 'fact', docs: ['d9'] },
+      { text: 'missing record', kind: 'gap' },
+      { text: 'odd', kind: 'proof' },
+      { text: '' },
+    ],
+  }, cited);
+  assert.deepEqual(out.points.map((p) => p.kind), ['fact', 'reasoning', 'gap', 'reasoning']);
+  assert.deepEqual(out.points[0].docs, ['d1']);
+  assert.equal(caseFor({}, cited), null);
+
+  const bare = { supports: [], disputes: ['d1', 'd2'], inferred: false };
+  const argued = { ...bare, case_for: { argument: 'a strong argument', points: [{ text: 'x', kind: 'fact', docs: ['d1', 'd2'] }] } };
+  assert.equal(standing(argued, docs).standing, standing(bare, docs).standing);
+
+  const built = assemble({ claims: [{ text: 'T', role: 'theory', inferred: false, reason: 'r', case_for: { argument: 'because', points: [{ text: 'p', kind: 'fact', docs: ['d1'] }] } }] }, docs, []);
+  assert.equal(built.claims[0].case_for.argument, 'because');
+  assert.equal(built.claims[0].standing, 'lead');
 });
 
 // ---- Photographs from across the web ------------------------------------------------------
