@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assemble, attach, countStandings, dateKey, excerpts, gettyId, htmlToText, mergeDocuments, mergeImages, postRef, postToken, quoteFound, restand, safeUrl, slugify,
+  assemble, attach, countStandings, dateKey, excerpts, extend, gettyId, htmlToText, mergeDocuments, mergeImages, postRef, postToken, quoteFound, restand, safeUrl, slugify,
   standing, videoRef, weight,
 } from '../base44/shared/topic.ts';
 import { checkDocument, checkImage, locImages, openverseImages } from '../base44/shared/fetch.ts';
@@ -340,4 +340,50 @@ test('open archives are read into the same shape', async () => {
     assert.equal(loc[0].thumb, 'https://tile.loc.gov/ar.jpg');
     assert.equal(loc[0].credit, 'Romans Photographic Co., Library of Congress');
   });
+});
+
+// ---- Digging deeper -----------------------------------------------------------------------
+
+test('a further round adds to a topic without renumbering what is there', () => {
+  const topic = {
+    sources: [doc('d1'), doc('d2')],
+    claims: [{ id: 'c1', text: 'The programme was authorised in 1953.', role: 'record', inferred: false, supports: ['d1'], disputes: [] }],
+    entities: [{ id: 'e1', label: 'The Agency', type: 'institution' }],
+    links: [], events: [{ id: 't1', date: '1953-04-13', title: 'Programme authorised', docs: ['d1'], claims: ['c1'], entities: ['e1'] }],
+    places: [], comparisons: [], leads: ['Request the file'], open_questions: [],
+  };
+  const fresh = [doc('d3', { passages: [{ text: 'Subproject 68 paid the institute sixty thousand dollars.', check: 'found' }] }), doc('d4')];
+  const built = extend(topic, [{
+    bearing: [{ claim: 'c1', supports: ['d3', 'd9'] }, { claim: 'c77', supports: ['d3'] }],
+    claims: [
+      { text: 'The programme was authorised in 1953.', role: 'record', inferred: false, reason: 'Already on file.' },
+      { text: 'Subproject 68 funded experiments in Montreal.', role: 'record', inferred: false, reason: 'Stated in the ledger.', supports: ['d3', 'd4'], disputes: ['d3'] },
+    ],
+    entities: [{ name: 'the agency', type: 'institution' }, { name: 'The Institute', type: 'institution', description: 'Received the funds.' }],
+    links: [{ source: 'The Agency', target: 'The Institute', relation: 'funded', docs: ['d3', 'd4'] }, { source: 'The Agency', target: 'Nobody', relation: 'knew' }],
+    events: [
+      { date: '1957', title: 'Subproject 68 approved', docs: ['d3'], claims: ['n2', 'c1', 'n9'], entities: ['The Institute'] },
+      { date: '1953-04-13', title: 'Programme authorised' },
+      { date: 'sometime', title: 'Undated' },
+    ],
+    places: [{ name: 'Montreal', lat: 45.5, lng: -73.57, claims: ['n1'] }, { name: 'Nowhere', lat: 0, lng: 0 }],
+    comparisons: [{ title: 'The sum paid', a: { doc: 'd3', quote: 'paid the institute sixty thousand dollars' }, b: { doc: 'd1', quote: 'the walls of which are brick' }, conflict: 'Amounts differ.' }, { title: 'Invented', a: { doc: 'd3', quote: 'words that are not there' }, b: { doc: 'd1', quote: 'brick' }, conflict: 'x' }],
+    leads: ['Request the file', 'Read the hearing transcript'],
+  }], fresh);
+
+  assert.deepEqual(built.sources.map((d) => d.id), ['d1', 'd2', 'd3', 'd4']);
+  assert.deepEqual(built.claims.map((c) => c.id), ['c1', 'c2']);
+  assert.deepEqual(built.claims[0].supports, ['d1', 'd3']);
+  assert.equal(built.claims[0].standing, 'established');
+  assert.deepEqual(built.claims[1].supports, ['d3', 'd4']);
+  assert.deepEqual(built.claims[1].disputes, [], 'a source cannot back and dispute the same claim');
+  assert.deepEqual(built.entities.map((e) => e.label), ['The Agency', 'The Institute']);
+  assert.equal(built.links.length, 1);
+  assert.equal(built.links[0].standing, 'established');
+  assert.deepEqual(built.events.map((e) => e.id), ['t1', 't2']);
+  assert.deepEqual(built.events[1].claims, ['c2', 'c1']);
+  assert.deepEqual(built.places.map((p) => [p.name, p.claims]), [['Montreal', ['c1']]]);
+  assert.deepEqual(built.comparisons.map((c) => c.title), ['The sum paid']);
+  assert.deepEqual(built.leads, ['Request the file', 'Read the hearing transcript']);
+  assert.equal(built.counts.established, 2);
 });

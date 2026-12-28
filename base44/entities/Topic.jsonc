@@ -17,6 +17,10 @@
     "draft_images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "draft_social": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "draft_web_images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_depth1": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_depth2": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "draft_checked": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "depth": { "type": "number", "description": "How many rounds of searching the topic has had: 1 after the first investigation, one more for each round of digging deeper" },
     "summary": { "type": "string" },
     "where_it_stands": { "type": "string", "description": "What the sources bear out, contradict and leave open, today" },
     "origin": { "type": "string" },
@@ -57,7 +61,7 @@
   },
   "required": ["slug", "title"],
   // Topics are shared: anyone can read them. They are only ever written by the backend functions
-  // (investigate, contribute, videoPack), which check each change before saving it.
+  // (investigate, deepen, contribute, videoPack), which check each change before saving it.
   "rls": {
     "read": {},
     "create": { "user_condition": { "role": "admin" } },
