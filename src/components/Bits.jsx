@@ -70,3 +70,18 @@ export function PageTitle({ icon: Icon, title, children, actions }) {
     </div>
   );
 }
+
+// The lines of inquiry of one round of digging deeper, with how many sources each turned up.
+export function DigLines({ lines }) {
+  if (!lines?.length) return null;
+  return (
+    <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+      {lines.map((line) => (
+        <li key={line.title} className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12.5px]">
+          <span className="min-w-0 flex-1 truncate font-medium">{line.title}</span>
+          {line.found === null ? <Spinner className="h-3.5 w-3.5 text-primary" /> : <span className="shrink-0 text-[11px] text-muted-foreground">{line.found} found</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}

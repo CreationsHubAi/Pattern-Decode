@@ -557,7 +557,7 @@ export function attach(topic: any, sourceId: string, bearing: any) {
     }
   }
   const lead = text(bearing?.new_lead, 400);
-  if (lead && claims.length < 20 && !claims.some((c) => normalize(c.text) === normalize(lead))) {
+  if (lead && claims.length < LIMITS.claims && !claims.some((c) => normalize(c.text) === normalize(lead))) {
     const next = 1 + Math.max(0, ...claims.map((c) => Number(String(c.id).slice(1)) || 0));
     claims.push({
       id: `c${next}`, text: lead, role: 'theory', inferred: false, reason: 'Raised by a contributed source.',
@@ -569,4 +569,121 @@ export function attach(topic: any, sourceId: string, bearing: any) {
 
 export function nextId(prefix: string, items: any[]): string {
   return `${prefix}${1 + Math.max(0, ...list(items).map((item) => Number(String(item?.id || '').slice(prefix.length)) || 0))}`;
+}
+
+// ---- Digging deeper ----------------------------------------------------------------------
+
+// How large a topic may grow.
+export const LIMITS = { sources: 150, claims: 90, entities: 60, links: 120, events: 90, places: 40, comparisons: 24 };
+
+// Adds what a further round of searching found to a topic that already exists. Nothing is
+// renumbered or removed, so reports and video packs that cite the topic keep working. Each
+// "finding" is what the model drew from one line of inquiry: it may tie the new sources to
+// claims that exist ("bearing"), raise new claims, and add events, entities, links and places.
+// As everywhere else, a claim's standing is worked out from its sources afterwards.
+export function extend(topic: any, findings: any[], newDocs: any[]) {
+  const sources = [...list(topic?.sources), ...newDocs];
+  const docIds = new Set(sources.map((d) => d.id));
+  const cited = (value: unknown) => [...new Set(list(value).map(String))].filter((id) => docIds.has(id));
+  const claims = list(topic?.claims).map((c) => ({ ...c, supports: [...list(c.supports)], disputes: [...list(c.disputes)] }));
+  const entities = [...list(topic?.entities)];
+  const links = [...list(topic?.links)];
+  const events = [...list(topic?.events)];
+  const places = [...list(topic?.places)];
+  const comparisons = [...list(topic?.comparisons)];
+  const leads = [...list(topic?.leads)];
+  const open = [...list(topic?.open_questions)];
+  const sameText = (a: unknown, b: unknown) => normalize(a) === normalize(b);
+
+  for (const found of list(findings)) {
+    for (const b of list(found?.bearing)) {
+      const claim = claims.find((c) => c.id === String(b?.claim));
+      if (!claim) continue;
+      for (const id of cited(b?.supports)) if (!claim.supports.includes(id) && !claim.disputes.includes(id)) claim.supports.push(id);
+      for (const id of cited(b?.disputes)) if (!claim.supports.includes(id) && !claim.disputes.includes(id)) claim.disputes.push(id);
+      if (b?.states_it === true && cited(b?.supports).length) claim.inferred = false;
+    }
+
+    // New claims are called n1, n2, ... inside one finding; they get their real numbers here.
+    const local = new Map<string, string>();
+    list(found?.claims).forEach((c, i) => {
+      const words = text(c?.text, 400);
+      if (!words) return;
+      const known = claims.find((k) => sameText(k.text, words));
+      if (known) {
+        local.set(`n${i + 1}`, known.id);
+        return;
+      }
+      if (claims.length >= LIMITS.claims) return;
+      const supports = cited(c.supports);
+      const id = nextId('c', claims);
+      local.set(`n${i + 1}`, id);
+      claims.push({
+        id,
+        text: words,
+        role: oneOf(c.role, CLAIM_ROLES, 'record'),
+        inferred: c.inferred === true,
+        reason: text(c.reason, 500),
+        supports,
+        disputes: cited(c.disputes).filter((d) => !supports.includes(d)),
+        would_settle: text(c.would_settle, 300),
+      });
+    });
+    const claimRefs = (value: unknown) => [...new Set(list(value).map((v) => local.get(String(v)) || String(v)))].filter((id) => claims.some((c) => c.id === id));
+
+    const entityId = (value: unknown) => entities.find((e) => sameText(e.label, value))?.id || '';
+    for (const e of list(found?.entities)) {
+      const label = text(e?.name, 90);
+      if (!label || entityId(label) || entities.length >= LIMITS.entities) continue;
+      entities.push({ id: nextId('e', entities), label, type: oneOf(e.type, ENTITY_TYPES, 'concept'), description: text(e.description, 400), meaning: text(e.meaning, 300) });
+    }
+    for (const l of list(found?.links)) {
+      const source = entityId(l?.source);
+      const target = entityId(l?.target);
+      const relation = text(l?.relation, 80) || 'linked to';
+      if (!source || !target || source === target || links.length >= LIMITS.links) continue;
+      if (links.some((k) => k.source === source && k.target === target && sameText(k.relation, relation))) continue;
+      links.push({ source, target, relation, note: text(l?.note, 300), docs: cited(l?.docs), standing: 'lead' });
+    }
+    for (const e of list(found?.events)) {
+      const title = text(e?.title, 140);
+      const date = text(e?.date, 40);
+      if (!title || !dateKey(date) || events.length >= LIMITS.events) continue;
+      if (events.some((k) => sameText(k.title, title) && dateKey(k.date) === dateKey(date))) continue;
+      events.push({
+        id: nextId('t', events), date, title, description: text(e?.description, 400), docs: cited(e?.docs), claims: claimRefs(e?.claims),
+        entities: [...new Set(list(e?.entities).map(entityId).filter(Boolean))],
+      });
+    }
+    for (const p of list(found?.places)) {
+      const name = text(p?.name, 120);
+      const at = coordinates(p);
+      if (!name || !at || places.length >= LIMITS.places || places.some((k) => sameText(k.name, name))) continue;
+      places.push({ id: nextId('p', places), name, ...at, date: text(p?.date, 60), what_happened: text(p?.what_happened, 400), claims: claimRefs(p?.claims) });
+    }
+    // A comparison may only quote passages that were actually collected from that document.
+    const side = (value: any) => {
+      const doc = sources.find((d) => d.id === String(value?.doc));
+      const quote = text(value?.quote, 500);
+      const passage = doc && list(doc.passages).find((p) => quoteFound(quote, p.text));
+      return passage ? { doc: doc.id, quote, check: passage.check } : null;
+    };
+    for (const c of list(found?.comparisons)) {
+      const title = text(c?.title, 160);
+      const a = side(c?.a);
+      const b = side(c?.b);
+      if (!title || !a || !b || a.doc === b.doc || comparisons.length >= LIMITS.comparisons || comparisons.some((k) => sameText(k.title, title))) continue;
+      comparisons.push({ id: nextId('x', comparisons), title, a, b, conflict: text(c?.conflict, 500), ordinary_explanation: text(c?.ordinary_explanation, 500) });
+    }
+    for (const lead of list(found?.leads).map((l) => text(l, 300)).filter(Boolean)) {
+      if (leads.length < 14 && !leads.some((k) => sameText(k, lead))) leads.push(lead);
+    }
+    for (const question of list(found?.open_questions).map((q) => text(q, 300)).filter(Boolean)) {
+      if (open.length < 14 && !open.some((k) => sameText(k, question))) open.push(question);
+    }
+  }
+
+  events.sort((a, b) => dateKey(a.date) - dateKey(b.date));
+  const next = { ...topic, sources, claims, links, events };
+  return { sources, entities, places, comparisons, leads, open_questions: open, ...restand(next) };
 }

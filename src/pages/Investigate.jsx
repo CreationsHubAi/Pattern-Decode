@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Archive, Check, CircleAlert, Film, Globe, Image as ImageIcon, MessagesSquare, Scale, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Archive, Check, CircleAlert, Film, Globe, Image as ImageIcon, Layers, MessagesSquare, Scale, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
 import TopBar from "@/components/shell/TopBar";
-import { Spinner } from "@/components/Bits";
-import { investigateStep } from "@/lib/topicApi";
+import { DigLines, Spinner } from "@/components/Bits";
+import { digDeeper, investigateStep } from "@/lib/topicApi";
 
 const LANES = [
   { id: "for", label: "The case for", icon: ThumbsUp, hint: "Records the theory rests on" },
@@ -21,7 +21,16 @@ const STAGES = [
   { id: "gather", label: "Gather sources" },
   { id: "check", label: "Check every quote" },
   { id: "weigh", label: "Weigh the claims" },
+  { id: "deepen", label: "Dig into each part" },
 ];
+
+const DIG_TEXT = {
+  plan: "Working out which parts of the subject have not been covered yet…",
+  gather: "Searching each part on its own…",
+  check: "Opening the new pages and checking each quotation…",
+  weigh: "Reading the new sources and adding the claims, people and dates they record…",
+  sum: "Rewriting where the theory stands…",
+};
 
 function Stepper({ stage }) {
   const at = STAGES.findIndex((item) => item.id === stage);
@@ -98,6 +107,7 @@ export default function Investigate() {
   const [lanes, setLanes] = useState({});
   const [checked, setChecked] = useState(null);
   const [error, setError] = useState("");
+  const [dig, setDig] = useState(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -131,6 +141,10 @@ export default function Investigate() {
         setChecked(await investigateStep({ step: "check", topic_id: id }));
         setStage("weigh");
         await investigateStep({ step: "weigh", topic_id: id });
+        // The first pass covers the theory as a whole. A second round digs into its separate
+        // parts. If that round fails, the topic is still there and can be dug into later.
+        setStage("deepen");
+        await digDeeper(id, (progress) => setDig((current) => ({ ...current, ...progress }))).catch(() => null);
         navigate(`/t/${begun.topic.slug}?new=1`, { replace: true });
       } catch (err) {
         setError(err.message);
@@ -192,7 +206,7 @@ export default function Investigate() {
               </div>
             ) : null}
 
-            {stage === "check" || stage === "weigh" ? (
+            {stage === "check" || stage === "weigh" || stage === "deepen" ? (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel mx-auto mt-5 max-w-3xl p-5">
                 <div className="flex items-center gap-2.5 text-sm font-semibold">
                   <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -216,6 +230,18 @@ export default function Investigate() {
                     </ul>
                   </>
                 ) : null}
+              </motion.div>
+            ) : null}
+
+            {stage === "deepen" ? (
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel mx-auto mt-3 max-w-3xl p-5">
+                <div className="flex items-center gap-2.5 text-sm font-semibold">
+                  <Layers className="h-5 w-5 text-primary" aria-hidden="true" />
+                  {DIG_TEXT[dig?.stage] || DIG_TEXT.plan}
+                  <Spinner className="ml-auto text-primary" />
+                </div>
+                <DigLines lines={dig?.lines} />
+                <p className="mt-3 text-xs text-muted-foreground">The first pass is saved. This round takes two to three minutes and adds the detail: named projects, people, cases and dates.</p>
               </motion.div>
             ) : null}
 

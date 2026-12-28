@@ -13,6 +13,7 @@ import Patterns from "@/components/topic/Patterns";
 import Reports from "@/components/topic/Reports";
 import Contribute from "@/components/topic/Contribute";
 import DetailPanel from "@/components/topic/DetailPanel";
+import DigDeeper from "@/components/topic/DigDeeper";
 import Tour from "@/components/topic/Tour";
 import { STANDING, STANDING_ORDER } from "@/lib/standing";
 import { loadTopic } from "@/lib/topicApi";
@@ -106,6 +107,7 @@ export default function Topic() {
         <div className="hidden shrink-0 gap-1.5 md:flex">
           {STANDING_ORDER.filter((key) => counts[key]).map((key) => <Tone key={key} tone={key}>{counts[key]} {STANDING[key].label.toLowerCase()}</Tone>)}
         </div>
+        {topic.id && slug !== "example" ? <DigDeeper topic={topic} onTopic={setTopic} /> : null}
         <button type="button" onClick={() => setSelected({ type: "topic", id: "root" })} className="pill shrink-0"><Info className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Where it stands</span></button>
       </div>
 

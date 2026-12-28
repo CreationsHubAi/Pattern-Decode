@@ -18,6 +18,8 @@ import {
 //   check    open every page and keep only the quotations that are really on it
 //   weigh    split the theory into its claims, compare the sources, set each claim's standing
 // Each step saves to the Topic record, so the sources weighed are the ones the server checked.
+// This first pass covers the theory as a whole. The deepen function then digs into its separate
+// parts, and can be run again and again on the finished topic.
 // The standing rules live in base44/shared/topic.ts.
 
 const DOCS_SCHEMA = {
@@ -348,7 +350,7 @@ VIDEOS:
 ${JSON.stringify(reel)}
 
 Return:
-1. "claims": 6 to 12 separate claims. First break the theory into the 3 to 7 claims it actually makes, from the checkable facts it starts from to the hidden plan, motive or cover-up it ends with; then add the main claims of the established account. Split compound claims: one fact per claim. Include the claims the researcher's wording assumes, even if the documents do not bear them out. For each:
+1. "claims": 10 to 14 separate claims. First break the theory into the 3 to 7 claims it actually makes, from the checkable facts it starts from to the hidden plan, motive or cover-up it ends with; then add the main claims of the established account. Split compound claims: one fact per claim. Include the claims the researcher's wording assumes, even if the documents do not bear them out. For each:
    - "role": theory (a claim the conspiracy theory makes) or record (a claim of the established account, or a background fact both sides accept).
    - "inferred": true if the claim is an inference that no document here states outright. Motive, intent, cover-up and "who benefits" are inferences unless a document states them. false if at least one document states it.
    - "reason": one or two sentences on what the documents say about it.
